@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, BookOpen, ChevronDown, AlertCircle, CheckCircle } from 'lucide-react';
+import { X, BookOpen, ChevronDown, AlertCircle, CheckCircle, Save } from 'lucide-react';
 import type { Account, AccountType, AccountNature } from '../types';
 
 const ACCOUNT_TYPES: { value: AccountType; label: string; icon: string }[] = [
@@ -21,7 +21,7 @@ interface AccountModalProps {
   onClose: () => void;
   onSave: (account: Omit<Account, 'id'> | Account) => void;
   initialAccount?: Account | null;
-  accounts: Account[]; // Para selector de cuenta padre
+  accounts: Account[];
 }
 
 export const AccountModal: React.FC<AccountModalProps> = ({
@@ -44,11 +44,8 @@ export const AccountModal: React.FC<AccountModalProps> = ({
   const [nameError, setNameError] = useState<string | null>(null);
   const [showParentSelector, setShowParentSelector] = useState(false);
 
-  // Cuentas disponibles como padre (solo nivel 1-2, activas, que permitan subcuentas)
   const availableParents = accounts.filter(a =>
-    a.isActive &&
-    a.level <= 2 &&
-    a.id !== (initialAccount?.id || '')
+    a.isActive && a.level <= 2 && a.id !== (initialAccount?.id || '')
   );
 
   useEffect(() => {
@@ -77,7 +74,6 @@ export const AccountModal: React.FC<AccountModalProps> = ({
     setNameError(null);
   }, [initialAccount, isOpen]);
 
-  // Auto-ajustar naturaleza según tipo
   useEffect(() => {
     if (type === 'activo' || type === 'gasto' || type === 'costo') {
       setNature('deudora');
@@ -86,7 +82,6 @@ export const AccountModal: React.FC<AccountModalProps> = ({
     }
   }, [type]);
 
-  // Auto-ajustar allowPosting según nivel
   useEffect(() => {
     setAllowPosting(level >= 3);
   }, [level]);
@@ -152,29 +147,27 @@ export const AccountModal: React.FC<AccountModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden border border-slate-100 animate-in fade-in zoom-in duration-200 max-h-[90vh] flex flex-col">
-        <div className="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+    <div className="fixed inset-0 bg-black/30 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
+      <div className="clay-card clay-rounded clay-hover:hover:shadow-lift transition-all duration-300 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-y-auto">
+        <div className="border-b border-clay-border bg-clay-bg-accent px-6 py-4 flex items-center justify-between rounded-t-[2.5rem]">
           <div className="flex items-center gap-2.5">
-            <BookOpen size={20} className="text-blue-400" />
-            <h2 className="font-bold text-base">
+            <BookOpen size={20} className="text-clay-text-accent" />
+            <h2 className="font-bold text-base text-clay-text-primary">
               {initialAccount ? 'Editar Cuenta Contable' : 'Crear Nueva Cuenta'}
             </h2>
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors"
+            className="text-clay-text-muted hover:text-clay-text-primary p-1 rounded-full hover:bg-clay-bg-hover transition-all"
           >
             <X size={20} />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-5 overflow-y-auto flex-1">
-
-          {/* Código y Nombre */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-clay-text-accent uppercase tracking-wider mb-2">
                 Código *
               </label>
               <input
@@ -186,19 +179,17 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   setCode(e.target.value.toUpperCase());
                   if (codeError) setCodeError(null);
                 }}
-                className={`w-full border rounded-xl px-4 py-3 text-slate-900 font-bold text-sm focus:ring-2 outline-none transition-all font-mono ${
-                  codeError ? 'border-red-500 focus:ring-red-200 bg-red-50' : 'border-slate-200 focus:ring-blue-500'
-                }`}
+                className={`clay-input clay-rounded-md font-mono text-sm ${rifError ? 'border-red-400 bg-red-50' : ''}`}
               />
               {codeError && (
-                <div className="flex items-center gap-1.5 mt-1.5 text-red-600 text-xs font-medium">
+                <div className="flex items-center gap-2 mt-2 text-red-600 text-sm font-medium">
                   <AlertCircle size={14} />
                   <span>{codeError}</span>
                 </div>
               )}
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-clay-text-accent uppercase tracking-wider mb-2">
                 Nombre de la Cuenta *
               </label>
               <input
@@ -210,12 +201,10 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   setName(e.target.value);
                   if (nameError) setNameError(null);
                 }}
-                className={`w-full border rounded-xl px-4 py-3 text-slate-900 font-medium text-sm focus:ring-2 outline-none transition-all ${
-                  nameError ? 'border-red-500 focus:ring-red-200 bg-red-50' : 'border-slate-200 focus:ring-blue-500'
-                }`}
+                className="clay-input clay-rounded-md"
               />
               {nameError && (
-                <div className="flex items-center gap-1.5 mt-1.5 text-red-600 text-xs font-medium">
+                <div className="flex items-center gap-2 mt-2 text-red-600 text-sm font-medium">
                   <AlertCircle size={14} />
                   <span>{nameError}</span>
                 </div>
@@ -223,16 +212,15 @@ export const AccountModal: React.FC<AccountModalProps> = ({
             </div>
           </div>
 
-          {/* Tipo y Naturaleza */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-clay-text-accent uppercase tracking-wider mb-2">
                 Tipo de Cuenta *
               </label>
               <select
                 value={type}
                 onChange={(e) => setType(e.target.value as AccountType)}
-                className="w-full border border-slate-200 rounded-xl px-4 py-3 text-slate-900 font-medium text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-white transition-all appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20fill%3D%22%2364748b%22%20d%3D%22M4.646%207.646a.5.5%200%201%20.708-.708L8%209.293l2.646-2.647a.5.5%200%201%20.708.708l-3%203a.5.5%200%201-.708%200l-3-3z%22%2F%3E%3C%2Fsvg%3E')] bg-[right_12px_center] bg-no-repeat pr-10"
+                className="clay-input clay-rounded-md text-sm bg-clay-bg-card"
               >
                 {ACCOUNT_TYPES.map(t => (
                   <option key={t.value} value={t.value}>
@@ -242,13 +230,13 @@ export const AccountModal: React.FC<AccountModalProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-clay-text-accent uppercase tracking-wider mb-2">
                 Naturaleza *
               </label>
               <select
                 value={nature}
                 onChange={(e) => setNature(e.target.value as AccountNature)}
-                className="w-full border border-slate-200 rounded-xl px-4 py-3 text-slate-900 font-medium text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-white transition-all appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20fill%3D%22%2364748b%22%20d%3D%22M4.646%207.646a.5.5%200%201%20.708-.708L8%209.293l2.646-2.647a.5.5%200%201%20.708.708l-3%203a.5.5%200%201-.708%200l-3-3z%22%2F%3E%3C%2Fsvg%3E')] bg-[right_12px_center] bg-no-repeat pr-10"
+                className="clay-input clay-rounded-md text-sm bg-clay-bg-card"
               >
                 {ACCOUNT_NATURES.map(n => (
                   <option key={n.value} value={n.value}>
@@ -256,96 +244,62 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   </option>
                 ))}
               </select>
-              <p className="text-[10px] text-slate-500 mt-1">
-                {type === 'activo' || type === 'gasto' || type === 'costo'
-                  ? '💡 Activos, Gastos y Costos son deudoras por norma'
-                  : '💡 Pasivos, Patrimonio e Ingresos son acreedores por norma'}
-              </p>
             </div>
           </div>
 
-          {/* Nivel y Cuenta Padre */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-clay-text-accent uppercase tracking-wider mb-2">
                 Nivel Jerárquico *
               </label>
               <select
                 value={level}
                 onChange={(e) => setLevel(parseInt(e.target.value))}
-                className="w-full border border-slate-200 rounded-xl px-4 py-3 text-slate-900 font-bold text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-white transition-all appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20fill%3D%22%2364748b%22%20d%3D%22M4.646%207.646a.5.5%200%201%20.708-.708L8%209.293l2.646-2.647a.5.5%200%201%20.708.708l-3%203a.5.5%200%201-.708%200l-3-3z%22%2F%3E%3C%2Fsvg%3E')] bg-[right_12px_center] bg-no-repeat pr-10"
+                className="clay-input clay-rounded-md text-sm bg-clay-bg-card"
               >
                 <option value={1}>1 - Cuenta Mayor (Resumen)</option>
                 <option value={2}>2 - Subcuenta Mayor (Grupo)</option>
-                <option value={3}>3 - Cuenta de Movimiento (Detalle) ✓</option>
-                <option value={4}>4 - Cuenta Auxiliar (Detalle) ✓</option>
+                <option value={3}>3 - Cuenta de Movimiento (Detalle)</option>
+                <option value={4}>4 - Cuenta Auxiliar (Detalle)</option>
               </select>
-              <p className="text-[10px] text-slate-500 mt-1">
-                {level >= 3 ? '✓ Permite contabilizar asientos' : '✗ Solo agrupadora (no permite asiento)'}
-              </p>
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-clay-text-accent uppercase tracking-wider mb-2">
                 Cuenta Padre
               </label>
               <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setShowParentSelector(!showParentSelector)}
-                  className="w-full border border-slate-200 rounded-xl px-4 py-3 text-slate-900 font-medium text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-white transition-all text-left flex items-center justify-between"
+                <select
+                  value={parentId || ''}
+                  onChange={(e) => setParentId(e.target.value || null)}
+                  className="clay-input clay-rounded-md text-sm bg-clay-bg-card w-full appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20fill%3D%22%2364748b%22%20d%3D%22M4.646%207.646a.5.5%200%201%20.708-.708L8%209.293l2.646-2.647a.5.5%200%201%20.708.708l-3%203a.5.5%200%201-.708%200l-3-3z%22%2F%3E%3C%2Fsvg%3E')] bg-[right_12px_center] bg-no-repeat pr-10"
                 >
-                  <span>{getParentName(parentId)}</span>
-                  <ChevronDown size={16} className={`text-slate-400 transition-transform ${showParentSelector ? 'rotate-180' : ''}`} />
-                </button>
-                {showParentSelector && (
-                  <div className="absolute z-20 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-60 overflow-auto">
-                    <button
-                      type="button"
-                      onClick={() => { setParentId(null); setShowParentSelector(false); }}
-                      className={`w-full px-4 py-2.5 text-left text-sm transition-colors ${!parentId ? 'bg-blue-50 text-blue-700' : 'text-slate-700 hover:bg-slate-50'}`}
-                    >
-                      <span className="font-medium">— Sin cuenta padre (Nivel 1 — Mayor) —</span>
-                    </button>
-                    {availableParents.map(parent => (
-                      <button
-                        key={parent.id}
-                        type="button"
-                        onClick={() => { setParentId(parent.id); setShowParentSelector(false); }}
-                        className={`w-full px-4 py-2.5 text-left text-sm transition-colors ${parentId === parent.id ? 'bg-blue-50 text-blue-700' : 'text-slate-700 hover:bg-slate-50'}`}
-                      >
-                        <span className="font-mono font-bold text-xs text-slate-500 mr-2">{parent.code}</span>
-                        <span className="font-medium">{parent.name}</span>
-                        {parent.level === 1 && <span className="ml-2 px-1.5 py-0.5 bg-slate-100 text-[10px] text-slate-500 rounded">MAYOR</span>}
-                        {parent.level === 2 && <span className="ml-2 px-1.5 py-0.5 bg-amber-50 text-[10px] text-amber-700 rounded">SUBMAYOR</span>}
-                      </button>
-                    ))}
-                  </div>
-                )}
+                  <option value="">— Sin cuenta padre —</option>
+                  {availableParents.map(parent => (
+                    <option key={parent.id} value={parent.id}>
+                      {parent.code} - {parent.name}
+                    </option>
+                  ))}
+                </select>
               </div>
-              <p className="text-[10px] text-slate-500 mt-1">
-                {level === 1 ? 'Las cuentas nivel 1 no tienen padre' : 'Solo cuentas Nivel 1 y 2 activas'}
-              </p>
             </div>
           </div>
 
-          {/* Descripción */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-clay-text-accent uppercase tracking-wider mb-2">
               Descripción
             </label>
             <textarea
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full border border-slate-200 rounded-xl px-4 py-3 text-slate-900 text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-white transition-all resize-none"
-              placeholder="Descripción opcional de la cuenta..."
+              className="clay-input clay-rounded-md resize-none"
+              placeholder="Descripción opcional"
             />
           </div>
 
-          {/* Estado y Permisos */}
-          <div className="bg-slate-50/80 rounded-xl p-4 border border-slate-100 space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold text-slate-700 uppercase tracking-wider">
-              <CheckCircle size={14} className="text-green-600" />
+          <div className="bg-clay-bg-accent clay-rounded-md p-4 border border-clay-border">
+            <div className="flex items-center gap-2 text-xs font-bold text-clay-text-accent uppercase tracking-wider mb-3">
+              <CheckCircle size={14} />
               <span>Configuración de la Cuenta</span>
             </div>
             <div className="flex items-center gap-4">
@@ -354,9 +308,9 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   type="checkbox"
                   checked={isActive}
                   onChange={(e) => setIsActive(e.target.checked)}
-                  className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                  className="w-4 h-4 rounded border-clay-border text-clay-bg-button focus:ring-clay-border-accent"
                 />
-                <span className="text-sm font-medium text-slate-700">Cuenta Activa</span>
+                <span className="text-sm font-medium text-clay-text-secondary">Cuenta Activa</span>
               </label>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
@@ -364,28 +318,28 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   checked={allowPosting}
                   onChange={(e) => setAllowPosting(e.target.checked)}
                   disabled={level < 3}
-                  className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 disabled:opacity-50"
+                  className="w-4 h-4 rounded border-clay-border text-clay-bg-button focus:ring-clay-border-accent disabled:opacity-50 disabled:cursor-not-allowed"
                 />
-                <span className={`text-sm font-medium ${level < 3 ? 'text-slate-400' : 'text-slate-700'}`}>
-                  Permite Contabilizar
-                  {level < 3 && ' (solo Nivel 3+)'}
+                <span className={`text-sm font-medium ${level < 3 ? 'text-clay-text-muted' : 'text-clay-text-secondary'}`}>
+                  Permite Contabilizar {level < 3 && '(solo Nivel 3+)'}
                 </span>
               </label>
             </div>
           </div>
 
-          <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-100">
+          <div className="pt-4 flex items-center justify-end gap-3 border-t border-clay-border">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-slate-200 text-slate-600 text-xs font-bold rounded-xl hover:bg-slate-50 transition-colors"
+              className="clay-button clay-rounded-full px-4 py-2 text-sm font-bold"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-sm transition-all"
+              className="clay-button clay-rounded-full px-5 py-2 bg-clay-bg-button text-white font-bold text-sm shadow-lift"
             >
+              <Save size={16} className="mr-2" />
               {initialAccount ? 'Guardar Cambios' : 'Crear Cuenta'}
             </button>
           </div>

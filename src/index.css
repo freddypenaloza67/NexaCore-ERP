@@ -1,8 +1,212 @@
 @import "tailwindcss";
 
+/* ==================== CLAYMORPHISM (PLASTILINA 3D) ==================== */
+/* Variables de color por tema */
+@layer base {
+  /* Tema Claro - Tono cálido dorado/naranja/marrón */
+  :root[data-theme="light"] {
+    /* Fondos plastilina */
+    --clay-bg-primary: #FDF6E3;     /* Beige arcilla */
+    --clay-bg-card: #FFF8F0;         /* Blanco cálido */
+    --clay-bg-accent: #FDEFD8;      /* Dorado muy pálido */
+    --clay-bg-hover: #FCEFE3;       /* Tono cálido al hover */
+    --clay-bg-active: #F8F0E5;      /* Marrón suave */
+    --clay-bg-button: #D4A55F;      /* Dorado medio */
+    --clay-bg-success: #E2F0D9;     /* Verde suave */
+    --clay-bg-warning: #F5E6D2;     /* Naranja claro */
+    --clay-bg-error: #FCE8E0;       /* Rojo muy claro */
+
+    /* Bordes y acentos */
+    --clay-border: #E0D5C0;         /* Marrón claro */
+    --clay-border-accent: #D4A55F;  /* Dorado */
+    --clay-border-success: #A8C08C; /* Verde */
+
+    /* Sombras plastilina */
+    --clay-shadow-inner: 0 4px 6px -2px rgba(139, 109, 67, 0.15), 0 2px 4px -1px rgba(139, 109, 67, 0.1);
+    --clay-shadow-outer: 0 10px 25px -5px rgba(139, 109, 67, 0.12);
+    --clay-shadow-lift: 0 4px 10px -2px rgba(139, 109, 67, 0.1), 0 2px 4px -2px rgba(139, 109, 67, 0.08);
+    --clay-shadow-inset: inset 0 2px 4px 0 rgba(139, 109, 67, 0.08);
+
+    /* Textos */
+    --clay-text-primary: #4A3F35;   /* Marrón oscuro */
+    --clay-text-secondary: #7A6E5B; /* Gris marrón */
+    --clay-text-accent: #8B6D43;     /* Dorado oscuro */
+    --clay-text-success: #2D5D3E;     /* Verde bosque */
+    --clay-text-warning: #8B5E3C;    /* Marrón naranja */
+    --clay-text-muted: #A89F91;     /* Gris claro marrón */
+  }
+
+  /* Tema Oscuro - Profundo con acentos cálidos dorados */
+  :root[data-theme="dark"] {
+    /* Fondos plastilina oscuro */
+    --clay-bg-primary: #1E1A15;     /* Marrón muy oscuro */
+    --clay-bg-card: #2D251B;        /* Marrón café oscuro */
+    --clay-bg-accent: #3D352A;      /* Dorado oscuro */
+    --clay-bg-hover: #3A3126;       /* Gris marrón oscuro */
+    --clay-bg-active: #292118;      /* Marrón café */
+    --clay-bg-button: #B8860B;      /* Dorado metálico */
+    --clay-bg-success: #2A4A32;     /* Verde oscuro */
+    --clay-bg-warning: #3A2E22;     /* Marrón naranja oscuro */
+    --clay-bg-error: #352420;       /* Rojo oscuro */
+
+    /* Bordes y acentos */
+    --clay-border: #40382F;         /* Marrón claro oscuro */
+    --clay-border-accent: #D4A55F;  /* Dorado (contraste) */
+    --clay-border-success: #8DB98C; /* Verde claro */
+
+    /* Sombras plastilina en modo oscuro */
+    --clay-shadow-inner: 0 4px 6px -2px rgba(0, 0, 0, 0.45), 0 2px 4px -1px rgba(0, 0, 0, 0.35);
+    --clay-shadow-outer: 0 10px 25px -5px rgba(0, 0, 0, 0.52);
+    --clay-shadow-lift: 0 4px 10px -2px rgba(0, 0, 0, 0.45), 0 2px 4px -2px rgba(0, 0, 0, 0.32);
+    --clay-shadow-inset: inset 0 2px 4px 0 rgba(0, 0, 0, 0.35);
+
+    /* Textos */
+    --clay-text-primary: #F5F0E8;   /* Blanco cálido */
+    --clay-text-secondary: #C8BDB0; /* Gris beige */
+    --clay-text-accent: #E8C08C;    /* Dorado claro */
+    --clay-text-success: #7CB680;   /* Verde claro */
+    --clay-text-warning: #E0B08C;   /* Naranja claro */
+    --clay-text-muted: #8C8273;     /* Gris medio */
+  }
+
+  /* Aplicar tema por defecto si no hay preference */
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) {
+      --clay-bg-primary: #1E1A15;
+      --clay-bg-card: #2D251B;
+      --clay-bg-accent: #3D352A;
+      --clay-bg-hover: #3A3126;
+      --clay-bg-active: #292118;
+      --clay-bg-button: #B8860B;
+      --clay-bg-success: #2A4A32;
+      --clay-bg-warning: #3A2E22;
+      --clay-bg-error: #352420;
+      --clay-border: #40382F;
+      --clay-border-accent: #D4A55F;
+      --clay-border-success: #8DB98C;
+      --clay-shadow-inner: 0 4px 6px -2px rgba(0, 0, 0, 0.45), 0 2px 4px -1px rgba(0, 0, 0, 0.35);
+      --clay-shadow-outer: 0 10px 25px -5px rgba(0, 0, 0, 0.52);
+      --clay-shadow-lift: 0 4px 10px -2px rgba(0, 0, 0, 0.45), 0 2px 4px -2px rgba(0, 0, 0, 0.32);
+      --clay-shadow-inset: inset 0 2px 4px 0 rgba(0, 0, 0, 0.35);
+      --clay-text-primary: #F5F0E8;
+      --clay-text-secondary: #C8BDB0;
+      --clay-text-accent: #E8C08C;
+      --clay-text-success: #7CB680;
+      --clay-text-warning: #E0B08C;
+      --clay-text-muted: #8C8273;
+    }
+  }
+}
+
+/* ==================== ESTILOS BASE CLAYMORPHISM ==================== */
 @layer base {
   body {
-    @apply bg-slate-50 text-slate-800 antialiased;
-    min-height: 100vh;
+    @apply bg-slate-50 text-slate-800 antialiased min-h-screen;
+    background-color: var(--clay-bg-primary);
+    color: var(--clay-text-primary);
+  }
+
+  /* Componente general clay */
+  .clay-card {
+    @apply bg-white rounded-[2rem] border p-6;
+    background: linear-gradient(180deg, var(--clay-bg-card) 0%, var(--clay-bg-hover) 100%);
+    border: 1px solid var(--clay-border);
+    box-shadow: var(--clay-shadow-inner), var(--clay-shadow-outer);
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .clay-card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--clay-shadow-lift), var(--clay-shadow-outer);
+    border-color: var(--clay-border-accent);
+  }
+
+  .clay-button {
+    @apply px-5 py-2.5 rounded-full font-bold text-sm transition-all duration-300;
+    background: linear-gradient(180deg, var(--clay-bg-button) 0%, var(--clay-bg-hover) 100%);
+    border: 1px solid var(--clay-border-accent);
+    box-shadow: var(--clay-shadow-inner), var(--clay-shadow-outer);
+    cursor: pointer;
+  }
+
+  .clay-button:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--clay-shadow-lift), var(--clay-shadow-outer);
+  }
+
+  .clay-input, .clay-select {
+    @apply rounded-full px-4 py-2.5 border bg-white text-sm font-medium transition-all duration-300;
+    background: var(--clay-bg-card);
+    border: 1px solid var(--clay-border);
+    box-shadow: var(--clay-shadow-inner);
+  }
+
+  .clay-input:focus, .clay-select:focus {
+    outline: none;
+    border-color: var(--clay-border-accent);
+    box-shadow: var(--clay-shadow-lift), 0 0 0 3px rgba(212, 165, 95, 0.2);
+  }
+
+  .clay-modal {
+    @apply bg-white rounded-[2.5rem] border;
+    background: var(--clay-bg-card);
+    border: 1px solid var(--clay-border);
+    box-shadow: var(--clay-shadow-outer), var(--clay-shadow-inset);
+  }
+
+  .clay-badge {
+    @apply px-3 py-1 rounded-full text-xs font-bold;
+    background: var(--clay-bg-accent);
+    border: 1px solid var(--clay-border-accent);
+    box-shadow: var(--clay-shadow-inset);
+  }
+}
+
+/* ==================== TEMA DINAMICO ==================== */
+@media (prefers-color-scheme: dark) {
+  body:not([data-theme="light"]) {
+    background-color: var(--clay-bg-primary);
+  }
+
+  body:not([data-theme="light"]) .clay-card,
+  body:not([data-theme="light"]) .clay-button,
+  body:not([data-theme="light"]) .clay-input,
+  body:not([data-theme="light"]) .clay-select {
+    background: var(--clay-bg-card);
+    border-color: var(--clay-border);
+    box-shadow: var(--clay-shadow-inner), var(--clay-shadow-outer);
+  }
+}
+
+/* ==================== COLORS ==================== */
+@layer utilities {
+  /* Gold & Amber palette */
+  .text-clay-gold { color: #D4A55F; }
+  .text-clay-amber { color: #F5A623; }
+  .border-clay-gold { border-color: #D4A55F; }
+  .bg-clay-gold { background-color: #D4A55F; }
+  .bg-clay-amber { background-color: #F5A623; }
+
+  /* Brown palette */
+  .text-clay-brown { color: #8B6D43; }
+  .text-clay-mocha { color: #5D4037; }
+  .bg-clay-brown { background-color: #8B6D43; }
+  .bg-clay-mocha { background-color: #5D4037; }
+
+  /* Rounded containers */
+  .clay-rounded {
+    border-radius: 2rem !important;
+  }
+
+  .clay-rounded-sm {
+    border-radius: 1.5rem !important;
+  }
+
+  .clay-rounded-md {
+    border-radius: 1rem !important;
+  }
+
+  .clay-rounded-full {
+    border-radius: 9999px !important;
   }
 }

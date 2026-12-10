@@ -35,8 +35,8 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="flex h-screen bg-slate-50 overflow-hidden font-sans text-slate-800">
-      {/* Barra Lateral Colapsable */}
+    <div className="flex h-screen clay-bg-primary overflow-hidden font-sans text-clay-text-primary clay-rounded" style={{ background: 'var(--clay-bg-primary)' }}>
+      {/* Barra Lateral Colapsable - Claymorphism */}
       <Sidebar currentView={currentView} onViewChange={setCurrentView} />
 
       {/* Área Principal */}
@@ -45,7 +45,7 @@ export const App: React.FC = () => {
         <Header />
 
         {/* Contenido Dinámico */}
-        <main className="flex-1 overflow-y-auto p-6">
+        <main className="flex-1 overflow-y-auto p-6 clay-rounded-md clay-hover:hover:shadow-lift transition-all duration-300">
           {renderContent()}
         </main>
       </div>

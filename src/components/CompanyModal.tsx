@@ -1,177 +1,130 @@
 import React, { useState, useEffect } from 'react';
-import { X, Building2, AlertCircle } from 'lucide-react';
-import type { Company } from '../types';
+import { X, Building2, Save, MapPin, Phone, Mail, ShieldCheck } from 'lucide-react';
+import { useApp } from '../AppContext';
 import { validateRIF } from '../utils/formatters';
 
-interface CompanyModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onSave: (company: Omit<Company, 'id'> | Company) => void;
-  initialCompany?: Company | null;
-}
-
-export const CompanyModal: React.FC<CompanyModalProps> = ({
-  isOpen,
-  onClose,
-  onSave,
-  initialCompany
-}) => {
-  const [name, setName] = useState('');
+export const CompanyModal: React.FC = () => {
+  const { state, setCompany } = useApp();
+  const [isOpen, setIsOpen] = useState(false);
   const [rif, setRif] = useState('');
+  const [name, setName] = useState('');
   const [address, setAddress] = useState('');
   const [phone, setPhone] = useState('');
   const [rifError, setRifError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (initialCompany) {
-      setName(initialCompany.name);
-      setRif(initialCompany.rif);
-      setAddress(initialCompany.address);
-      setPhone(initialCompany.phone);
-    } else {
-      setName('');
-      setRif('');
-      setAddress('');
-      setPhone('');
+    if (state.company) {
+      setRif(state.company.rif);
+      setName(state.company.name);
+      setAddress(state.company.address);
+      setPhone(state.company.phone);
     }
-    setRifError(null);
-  }, [initialCompany, isOpen]);
+  }, [state.company]);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSaveCompany = (e: React.FormEvent) => {
     e.preventDefault();
-
     const validation = validateRIF(rif);
     if (!validation.isValid) {
       setRifError(validation.error || 'RIF inválido');
       return;
     }
 
-    const formattedRif = rif.trim().toUpperCase();
-
-    if (initialCompany) {
-      onSave({
-        ...initialCompany,
-        name: name.trim(),
-        rif: formattedRif,
-        address: address.trim(),
-        phone: phone.trim()
-      });
-    } else {
-      onSave({
-        name: name.trim(),
-        rif: formattedRif,
-        address: address.trim(),
-        phone: phone.trim()
-      });
-    }
-
-    onClose();
+    const newCompany = {
+      id: state.company?.id || 'main-company',
+      name: name.trim(),
+      rif: rif.trim().toUpperCase(),
+      address: address.trim(),
+      phone: phone.trim()
+    };
+    setCompany(newCompany);
+    setIsOpen(false);
+    setRifError(null);
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden border border-slate-100 animate-in fade-in zoom-in duration-200">
-        <div className="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Building2 size={20} className="text-blue-400" />
-            <h2 className="font-bold text-lg">
-              {initialCompany ? 'Editar Empresa' : 'Registrar Nueva Empresa'}
-            </h2>
+    <div className="fixed inset-0 bg-black/30 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
+      <div className="clay-card clay-rounded clay-hover:hover:shadow-lift transition-all duration-300 w-full max-w-md clay-rounded-md">
+        <div className="border-b border-clay-border bg-clay-bg-accent px-6 py-4 flex items-center justify-between rounded-t-[2.5rem]">
+          <div className="flex items-center gap-2.5">
+            <ShieldCheck size={20} className="text-clay-text-accent" />
+            <h2 className="font-bold text-base text-clay-text-primary">Datos de Empresa</h2>
           </div>
           <button
-            onClick={onClose}
-            className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors"
+            onClick={() => setIsOpen(false)}
+            className="text-clay-text-muted hover:text-clay-text-primary p-1 rounded-full hover:bg-clay-bg-hover transition-all"
           >
             <X size={20} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form onSubmit={handleSaveCompany} className="p-6 space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Razón Social / Nombre Comercial *
+            <label className="block text-xs font-bold text-clay-text-accent uppercase tracking-wider mb-2">
+              Razón Social *
             </label>
             <input
               type="text"
-              required
-              placeholder="Ej: Inversiones El Sol, C.A."
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm transition-all"
+              className="clay-input clay-rounded-md"
+              placeholder="Ej: Mi Empresa, C.A."
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              RIF (Registro de Información Fiscal) *
+            <label className="block text-xs font-bold text-clay-text-accent uppercase tracking-wider mb-2">
+              RIF *
             </label>
             <input
               type="text"
-              required
-              placeholder="Ej: J-12345678-9 (Formato: J-, V-, G-, E-, P-)"
               value={rif}
-              onChange={(e) => {
-                setRif(e.target.value);
-                if (rifError) setRifError(null);
-              }}
-              className={`w-full border rounded-lg px-3 py-2 text-slate-800 text-sm focus:ring-2 outline-none transition-all ${
-                rifError ? 'border-red-500 focus:ring-red-200' : 'border-slate-300 focus:ring-blue-500'
-              }`}
+              onChange={(e) => setRif(e.target.value.toUpperCase())}
+              className={`clay-input clay-rounded-md ${rifError ? 'border-red-400 bg-red-50' : ''}`}
+              placeholder="Ej: J-12345678-9"
             />
             {rifError && (
-              <div className="flex items-center gap-1.5 mt-1 text-red-600 text-xs font-medium">
+              <div className="flex items-center gap-2 mt-2 text-red-600 text-sm font-medium">
                 <AlertCircle size={14} />
                 <span>{rifError}</span>
               </div>
             )}
-            <p className="text-[11px] text-slate-400 mt-1">
-              Formato obligatorio: Letra (J/V/E/G/P) + guion + 8 números + guion + 1 número.
-            </p>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-              Teléfono de Contacto
-            </label>
-            <input
-              type="text"
-              placeholder="Ej: 0212-5551234"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              className="w-full border border-slate-300 rounded-lg px-3 py-2 text-slate-800 text-sm focus:ring-2 focus:ring-blue-500 outline-none transition-all"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-bold text-clay-text-accent uppercase tracking-wider mb-2">
               Dirección Fiscal
             </label>
             <textarea
-              rows={3}
-              placeholder="Ej: Av. Francisco de Miranda, Edif. Galipán, Chacao, Caracas"
+              rows={2}
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              className="w-full border border-slate-300 rounded-lg px-3 py-2 text-slate-800 text-sm focus:ring-2 focus:ring-blue-500 outline-none transition-all resize-none"
+              className="clay-input clay-rounded-md resize-none"
+              placeholder="Dirección completa"
             />
           </div>
 
-          <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-100">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 border border-slate-300 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 transition-colors"
-            >
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg shadow-sm hover:shadow transition-all"
-            >
-              {initialCompany ? 'Guardar Cambios' : 'Crear Empresa'}
-            </button>
+          <div>
+            <label className="block text-xs font-bold text-clay-text-accent uppercase tracking-wider mb-2">
+              Teléfono
+            </label>
+            <input
+              type="text"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              className="clay-input clay-rounded-md"
+              placeholder="Teléfono de contacto"
+            />
           </div>
+
+          <button
+            type="submit"
+            className="clay-button clay-rounded-full w-full px-5 py-2 bg-clay-bg-button text-white font-bold text-sm shadow-lift"
+          >
+            <Save size={16} className="mr-2" />
+            Guardar
+          </button>
         </form>
       </div>
     </div>
