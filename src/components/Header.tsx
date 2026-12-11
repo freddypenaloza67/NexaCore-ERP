@@ -53,7 +53,7 @@ export const Header: React.FC = () => {
 
   return (
     <>
-      <header className="h-20 bg-[var(--erp-bg-surface)] border-b border-[var(--erp-border)] flex items-center justify-between px-4 md:px-6 z-10 sticky top-0 shrink-0 gap-3">
+      <header className="h-16 bg-[var(--erp-bg-surface)] border-b border-[var(--erp-border)] flex items-center justify-between px-4 md:px-6 z-10 sticky top-0 shrink-0 gap-3">
         {/* Company Identity & Active User */}
         <div className="flex items-center gap-3.5 min-w-0">
           <div className="w-10 h-10 rounded-xl bg-[var(--erp-fir-100)] border border-[var(--erp-fir-border)] text-[var(--erp-fir-text)] flex items-center justify-center shrink-0">

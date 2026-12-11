@@ -634,11 +634,11 @@ export const POS: React.FC = () => {
   const heldCount = (state.posHeldTickets || []).length;
 
   return (
-    <div className="flex flex-col gap-4 min-h-[calc(100vh-7.5rem)]">
+    <div className="flex flex-col gap-2.5 lg:h-full min-h-0">
       {/* Aviso de feedback operativo */}
       {feedback && (
         <div
-          className={`px-4 py-2.5 rounded-xl border text-xs font-bold flex items-center justify-between gap-3 ${
+          className={`px-3.5 py-2 rounded-xl border text-xs font-bold flex items-center justify-between gap-3 shrink-0 ${
             feedback.type === 'error'
               ? 'bg-[var(--erp-tomato-100)] border-[var(--erp-tomato-border)] text-[var(--erp-tomato-700)]'
               : feedback.type === 'success'
@@ -662,13 +662,13 @@ export const POS: React.FC = () => {
       )}
 
       {/* Grilla principal POS: Izquierda Carrito + Teclas | Derecha Total, Cliente, Factura y Cortes */}
-      <div className="flex-1 flex flex-col lg:flex-row gap-4 min-h-0">
+      <div className="flex-1 flex flex-col lg:flex-row gap-2.5 min-h-0">
         {/* COLUMNA IZQUIERDA (Principal) */}
-        <div className="flex-1 flex flex-col gap-3.5 min-w-0">
+        <div className="flex-1 flex flex-col gap-2.5 min-w-0 min-h-0">
           {/* Barra de escaneo / búsqueda rápida */}
-          <form onSubmit={handleSearchSubmit} className="erp-card p-3 relative">
-            <div className="flex items-center gap-2.5">
-              <div className="px-3 py-2 rounded-xl bg-[var(--erp-fir-100)] border border-[var(--erp-fir-border)] text-[var(--erp-fir-text)] font-mono font-extrabold text-xs shrink-0 whitespace-nowrap">
+          <form onSubmit={handleSearchSubmit} className="erp-card p-2.5 relative shrink-0">
+            <div className="flex items-center gap-2">
+              <div className="px-2.5 py-2 rounded-xl bg-[var(--erp-fir-100)] border border-[var(--erp-fir-border)] text-[var(--erp-fir-text)] font-mono font-extrabold text-xs shrink-0 whitespace-nowrap">
                 LN {String(cart.length + 1).padStart(2, '0')}
               </div>
 
@@ -732,19 +732,19 @@ export const POS: React.FC = () => {
           </form>
 
           {/* Tabla de ítems del ticket */}
-          <div className="erp-card flex-1 flex flex-col overflow-hidden min-h-[340px]">
-            <div className="overflow-x-auto flex-1 flex flex-col">
+          <div className="erp-card flex-1 flex flex-col overflow-hidden min-h-[180px]">
+            <div className="overflow-auto flex-1 flex flex-col">
               <table className="w-full text-left border-collapse">
-                <thead>
+                <thead className="sticky top-0 z-10">
                   <tr className="bg-[var(--erp-tomato-700)] text-[#FFFDF8] text-[11px] font-extrabold tracking-wider">
-                    <th className="py-3 px-4 w-12">LN</th>
-                    <th className="py-3 px-4">CÓDIGO</th>
-                    <th className="py-3 px-4">DESCRIPCIÓN</th>
-                    <th className="py-3 px-4 text-center">CANT.</th>
-                    <th className="py-3 px-4 text-right">PRECIO</th>
-                    <th className="py-3 px-4 text-right">TOTAL</th>
-                    <th className="py-3 px-4 text-center">IVA</th>
-                    <th className="py-3 px-4 text-center">ACCIONES</th>
+                    <th className="py-2.5 px-3.5 w-12">LN</th>
+                    <th className="py-2.5 px-3.5">CÓDIGO</th>
+                    <th className="py-2.5 px-3.5">DESCRIPCIÓN</th>
+                    <th className="py-2.5 px-3.5 text-center">CANT.</th>
+                    <th className="py-2.5 px-3.5 text-right">PRECIO</th>
+                    <th className="py-2.5 px-3.5 text-right">TOTAL</th>
+                    <th className="py-2.5 px-3.5 text-center">IVA</th>
+                    <th className="py-2.5 px-3.5 text-center">ACCIONES</th>
                   </tr>
                 </thead>
                 {cart.length > 0 && (
@@ -861,19 +861,19 @@ export const POS: React.FC = () => {
 
               {/* Estado vacío centrado igual al boceto */}
               {cart.length === 0 && (
-                <div className="flex-1 flex flex-col items-center justify-center p-10 text-center">
-                  <div className="flex items-center gap-1 mb-4 text-[var(--erp-text-muted)] opacity-50" aria-hidden="true">
-                    <span className="w-1 h-8 bg-current rounded-full" />
-                    <span className="w-0.5 h-8 bg-current rounded-full" />
-                    <span className="w-1.5 h-8 bg-current rounded-full" />
-                    <span className="w-0.5 h-8 bg-current rounded-full" />
-                    <span className="w-1 h-8 bg-current rounded-full" />
-                    <span className="w-0.5 h-8 bg-current rounded-full" />
+                <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
+                  <div className="flex items-center gap-1 mb-3 text-[var(--erp-text-muted)] opacity-50" aria-hidden="true">
+                    <span className="w-1 h-7 bg-current rounded-full" />
+                    <span className="w-0.5 h-7 bg-current rounded-full" />
+                    <span className="w-1.5 h-7 bg-current rounded-full" />
+                    <span className="w-0.5 h-7 bg-current rounded-full" />
+                    <span className="w-1 h-7 bg-current rounded-full" />
+                    <span className="w-0.5 h-7 bg-current rounded-full" />
                   </div>
                   <h2 className="text-sm font-extrabold tracking-widest text-[var(--erp-text-secondary)]">
                     PUNTO DE VENTA LISTO
                   </h2>
-                  <p className="text-xs text-[var(--erp-text-muted)] mt-2 max-w-md">
+                  <p className="text-xs text-[var(--erp-text-muted)] mt-1.5 max-w-md">
                     Escanea productos con el lector o escribe el nombre arriba. Pulsa [F2 Buscar] para ver todo el catálogo.
                   </p>
                 </div>
@@ -882,57 +882,57 @@ export const POS: React.FC = () => {
           </div>
 
           {/* Barra inferior de teclas rápidas (F2 - F12) */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2.5">
+          <div className="grid grid-cols-4 lg:grid-cols-8 gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setCatalogOpen(true)}
-              className="erp-card p-3 flex flex-col items-center justify-center gap-1 hover:bg-[var(--erp-bg-hover)] transition-colors cursor-pointer"
+              className="erp-card py-2 px-1.5 flex flex-col items-center justify-center gap-0.5 hover:bg-[var(--erp-bg-hover)] transition-colors cursor-pointer"
             >
-              <Search size={17} className="text-[var(--erp-fir-text)]" />
-              <span className="text-xs font-bold text-[var(--erp-text-primary)] whitespace-nowrap">F2 Buscar</span>
-              <span className="text-[11px] text-[var(--erp-text-muted)]">Catálogo</span>
+              <Search size={16} className="text-[var(--erp-fir-text)]" />
+              <span className="text-[11px] xl:text-xs font-bold text-[var(--erp-text-primary)] whitespace-nowrap">F2 Buscar</span>
+              <span className="text-[10px] text-[var(--erp-text-muted)]">Catálogo</span>
             </button>
 
             <button
               type="button"
               onClick={() => setCreditModalOpen(true)}
-              className="erp-card p-3 flex flex-col items-center justify-center gap-1 hover:bg-[var(--erp-bg-hover)] transition-colors cursor-pointer"
+              className="erp-card py-2 px-1.5 flex flex-col items-center justify-center gap-0.5 hover:bg-[var(--erp-bg-hover)] transition-colors cursor-pointer"
             >
-              <ShieldCheck size={17} className="text-[var(--erp-fir-text)]" />
-              <span className="text-xs font-bold text-[var(--erp-text-primary)] whitespace-nowrap">F3 Límite</span>
-              <span className="text-[11px] text-[var(--erp-text-muted)]">Crédito</span>
+              <ShieldCheck size={16} className="text-[var(--erp-fir-text)]" />
+              <span className="text-[11px] xl:text-xs font-bold text-[var(--erp-text-primary)] whitespace-nowrap">F3 Límite</span>
+              <span className="text-[10px] text-[var(--erp-text-muted)]">Crédito</span>
             </button>
 
             <button
               type="button"
               onClick={handleOpenQtyModal}
-              className="erp-card p-3 flex flex-col items-center justify-center gap-1 hover:bg-[var(--erp-bg-hover)] transition-colors cursor-pointer"
+              className="erp-card py-2 px-1.5 flex flex-col items-center justify-center gap-0.5 hover:bg-[var(--erp-bg-hover)] transition-colors cursor-pointer"
             >
-              <Plus size={17} className="text-[var(--erp-fir-text)]" />
-              <span className="text-xs font-bold text-[var(--erp-text-primary)] whitespace-nowrap">F4 Cantidad</span>
-              <span className="text-[11px] text-[var(--erp-text-muted)]">Multiplicar</span>
+              <Plus size={16} className="text-[var(--erp-fir-text)]" />
+              <span className="text-[11px] xl:text-xs font-bold text-[var(--erp-text-primary)] whitespace-nowrap">F4 Cantidad</span>
+              <span className="text-[10px] text-[var(--erp-text-muted)]">Multiplicar</span>
             </button>
 
             <button
               type="button"
               onClick={handleRefundMinusOne}
-              className="erp-card p-3 flex flex-col items-center justify-center gap-1 hover:bg-[var(--erp-bg-hover)] transition-colors cursor-pointer"
+              className="erp-card py-2 px-1.5 flex flex-col items-center justify-center gap-0.5 hover:bg-[var(--erp-bg-hover)] transition-colors cursor-pointer"
             >
-              <RotateCcw size={17} className="text-[var(--erp-tomato-600)]" />
-              <span className="text-xs font-bold text-[var(--erp-text-primary)] whitespace-nowrap">F6 Reintegro</span>
-              <span className="text-[11px] text-[var(--erp-text-muted)]">-1 Item</span>
+              <RotateCcw size={16} className="text-[var(--erp-tomato-600)]" />
+              <span className="text-[11px] xl:text-xs font-bold text-[var(--erp-text-primary)] whitespace-nowrap">F6 Reintegro</span>
+              <span className="text-[10px] text-[var(--erp-text-muted)]">-1 Item</span>
             </button>
 
             <button
               type="button"
               onClick={handleHoldCurrentTicket}
-              className="erp-card p-3 flex flex-col items-center justify-center gap-1 hover:bg-[var(--erp-bg-hover)] transition-colors cursor-pointer relative"
+              className="erp-card py-2 px-1.5 flex flex-col items-center justify-center gap-0.5 hover:bg-[var(--erp-bg-hover)] transition-colors cursor-pointer relative"
             >
-              <Clock size={17} className="text-[var(--erp-fir-text)]" />
-              <span className="text-xs font-bold text-[var(--erp-text-primary)] whitespace-nowrap">
+              <Clock size={16} className="text-[var(--erp-fir-text)]" />
+              <span className="text-[11px] xl:text-xs font-bold text-[var(--erp-text-primary)] whitespace-nowrap">
                 F7 Espera {heldCount > 0 ? `(${heldCount})` : ''}
               </span>
-              <span className="text-[11px] text-[var(--erp-text-muted)]">
+              <span className="text-[10px] text-[var(--erp-text-muted)]">
                 {cart.length > 0 ? 'Pausar' : 'Recuperar'}
               </span>
             </button>
@@ -940,19 +940,19 @@ export const POS: React.FC = () => {
             <button
               type="button"
               onClick={handleOpenCheckout}
-              className={`rounded-2xl border p-3 flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer ${
+              className={`rounded-2xl border py-2 px-1.5 flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer ${
                 cart.length > 0
                   ? 'bg-[var(--erp-fir-800)] border-[var(--erp-fir-700)] text-[var(--erp-fir-on-dark)] hover:bg-[var(--erp-fir-700)]'
                   : 'erp-card hover:bg-[var(--erp-bg-hover)] text-[var(--erp-text-primary)]'
               }`}
             >
               <Calculator
-                size={17}
+                size={16}
                 className={cart.length > 0 ? 'text-[var(--erp-fir-on-dark)]' : 'text-[var(--erp-fir-text)]'}
               />
-              <span className="text-xs font-extrabold whitespace-nowrap">F8 Totalizar</span>
+              <span className="text-[11px] xl:text-xs font-extrabold whitespace-nowrap">F8 Totalizar</span>
               <span
-                className={`text-[11px] ${
+                className={`text-[10px] ${
                   cart.length > 0 ? 'text-[#B7D8C5]' : 'text-[var(--erp-text-muted)]'
                 }`}
               >
@@ -966,46 +966,46 @@ export const POS: React.FC = () => {
                 if (cart.length > 0) setConfirmVoidOpen(true);
               }}
               disabled={cart.length === 0}
-              className="erp-card p-3 flex flex-col items-center justify-center gap-1 hover:bg-[var(--erp-tomato-100)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="erp-card py-2 px-1.5 flex flex-col items-center justify-center gap-0.5 hover:bg-[var(--erp-tomato-100)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
-              <Trash2 size={17} className="text-[var(--erp-tomato-600)]" />
-              <span className="text-xs font-bold text-[var(--erp-tomato-600)] whitespace-nowrap">Anular</span>
-              <span className="text-[11px] text-[var(--erp-text-muted)]">Limpiar</span>
+              <Trash2 size={16} className="text-[var(--erp-tomato-600)]" />
+              <span className="text-[11px] xl:text-xs font-bold text-[var(--erp-tomato-600)] whitespace-nowrap">Anular</span>
+              <span className="text-[10px] text-[var(--erp-text-muted)]">Limpiar</span>
             </button>
 
             <button
               type="button"
               onClick={() => setClientDirOpen(true)}
-              className="erp-card p-3 flex flex-col items-center justify-center gap-1 hover:bg-[var(--erp-bg-hover)] transition-colors cursor-pointer"
+              className="erp-card py-2 px-1.5 flex flex-col items-center justify-center gap-0.5 hover:bg-[var(--erp-bg-hover)] transition-colors cursor-pointer"
             >
-              <Users size={17} className="text-[var(--erp-fir-text)]" />
-              <span className="text-xs font-bold text-[var(--erp-text-primary)] whitespace-nowrap">F12 Clientes</span>
-              <span className="text-[11px] text-[var(--erp-text-muted)]">Directorio</span>
+              <Users size={16} className="text-[var(--erp-fir-text)]" />
+              <span className="text-[11px] xl:text-xs font-bold text-[var(--erp-text-primary)] whitespace-nowrap">F12 Clientes</span>
+              <span className="text-[10px] text-[var(--erp-text-muted)]">Directorio</span>
             </button>
           </div>
         </div>
 
-        {/* COLUMNA DERECHA (Panel de Totales, Cliente, Sucursal y Cortes) */}
-        <aside className="w-full lg:w-[350px] xl:w-[375px] shrink-0 flex flex-col gap-3.5">
+        {/* COLUMNA DERECHA (Panel de Totales, Cliente, Factura y Cortes) */}
+        <aside className="w-full lg:w-[325px] xl:w-[355px] shrink-0 flex flex-col gap-2.5 justify-between min-h-0 lg:overflow-y-auto">
           {/* Card 1: TOTAL A PAGAR */}
-          <div className="erp-card p-5 space-y-3">
-            <div className="flex items-center justify-between text-xs font-bold text-[var(--erp-text-secondary)]">
+          <div className="erp-card p-3.5 space-y-2">
+            <div className="flex items-center justify-between text-[11px] font-bold text-[var(--erp-text-secondary)]">
               <span>TOTAL A PAGAR (BS.)</span>
               <span className="font-mono tabular-nums text-[var(--erp-text-muted)]">
                 {totals.totalUnits} ítem(s)
               </span>
             </div>
 
-            <div className="text-right space-y-1">
-              <div className="text-4xl font-extrabold font-mono tabular-nums text-[var(--erp-tomato-600)] tracking-tight">
+            <div className="text-right space-y-0.5">
+              <div className="text-3xl xl:text-[2.15rem] leading-tight font-extrabold font-mono tabular-nums text-[var(--erp-tomato-600)] tracking-tight">
                 {formatMoney(totals.totalBs, 'BS')}
               </div>
-              <div className="text-lg font-extrabold font-mono tabular-nums text-[var(--erp-fir-text)]">
+              <div className="text-base font-extrabold font-mono tabular-nums text-[var(--erp-fir-text)]">
                 {formatMoney(totals.totalUsd, 'USD')}
               </div>
             </div>
 
-            <div className="pt-3 border-t border-[var(--erp-border)] space-y-1.5 text-xs">
+            <div className="pt-2 border-t border-[var(--erp-border)] space-y-1 text-xs">
               <div className="flex items-center justify-between">
                 <span className="text-[var(--erp-text-secondary)]">Subtotal:</span>
                 <span className="font-mono tabular-nums font-bold text-[var(--erp-text-primary)]">
@@ -1030,10 +1030,10 @@ export const POS: React.FC = () => {
           </div>
 
           {/* Card 2: CLIENTE */}
-          <div className="erp-card p-4 space-y-3">
+          <div className="erp-card p-3 space-y-2">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-bold text-[var(--erp-text-secondary)]">
-                <Users size={14} className="text-[var(--erp-fir-text)]" />
+              <div className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--erp-text-secondary)]">
+                <Users size={13} className="text-[var(--erp-fir-text)]" />
                 <span>CLIENTE</span>
               </div>
               <div className="flex items-center gap-2">
@@ -1049,7 +1049,7 @@ export const POS: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setClientDirOpen(true)}
-                  className="px-2.5 py-1 rounded-lg bg-[var(--erp-bg-surface-alt)] border border-[var(--erp-border)] text-xs font-bold text-[var(--erp-text-primary)] hover:bg-[var(--erp-bg-hover)] cursor-pointer"
+                  className="px-2 py-0.5 rounded-lg bg-[var(--erp-bg-surface-alt)] border border-[var(--erp-border)] text-[11px] font-bold text-[var(--erp-text-primary)] hover:bg-[var(--erp-bg-hover)] cursor-pointer"
                 >
                   [F12]
                 </button>
@@ -1057,10 +1057,10 @@ export const POS: React.FC = () => {
             </div>
 
             <div className="space-y-0.5">
-              <div className="font-mono text-xs font-bold text-[var(--erp-fir-text)]">
+              <div className="font-mono text-[11px] font-bold text-[var(--erp-fir-text)]">
                 {selectedClient.rif}
               </div>
-              <div className="text-sm font-extrabold text-[var(--erp-text-primary)] truncate">
+              <div className="text-xs font-extrabold text-[var(--erp-text-primary)] truncate">
                 {selectedClient.name}
               </div>
               <div className="text-[11px] text-[var(--erp-text-muted)] truncate">
@@ -1074,46 +1074,43 @@ export const POS: React.FC = () => {
                 value={clientQuery}
                 onChange={(e) => setClientQuery(e.target.value)}
                 placeholder="Cédula/RIF + Enter"
-                className="erp-input text-xs py-2"
+                className="erp-input text-xs py-1.5"
               />
-              <button type="submit" className="erp-btn-secondary py-2 px-3 shrink-0">
+              <button type="submit" className="erp-btn-secondary py-1.5 px-3 shrink-0">
                 Buscar
               </button>
             </form>
           </div>
 
           {/* Card 3: FACTURA Nº Y FECHA / HORA */}
-          <div className="erp-card p-4">
-            <div className="grid grid-cols-2 gap-2.5">
-              <div className="erp-surface-alt p-2.5">
+          <div className="erp-card p-2.5">
+            <div className="grid grid-cols-2 gap-2">
+              <div className="erp-surface-alt p-2">
                 <span className="block text-[10px] font-bold text-[var(--erp-text-muted)]">
                   FACTURA Nº
                 </span>
-                <span className="block font-mono tabular-nums text-sm font-extrabold text-[var(--erp-text-primary)] mt-1">
+                <span className="block font-mono tabular-nums text-xs font-extrabold text-[var(--erp-text-primary)] mt-0.5">
                   {nextInvoiceNum}
                 </span>
               </div>
-              <div className="erp-surface-alt p-2.5 text-right">
+              <div className="erp-surface-alt p-2 text-right">
                 <span className="block text-[10px] font-bold text-[var(--erp-text-muted)]">
                   FECHA / HORA
                 </span>
-                <span className="block font-mono tabular-nums text-xs font-bold text-[var(--erp-text-primary)] mt-1">
-                  {now.toLocaleDateString('es-VE')}
-                </span>
-                <span className="block font-mono tabular-nums text-xs font-bold text-[var(--erp-fir-text)]">
-                  {now.toLocaleTimeString('es-VE')}
+                <span className="block font-mono tabular-nums text-[11px] font-bold text-[var(--erp-text-primary)] mt-0.5">
+                  {now.toLocaleDateString('es-VE')} · {now.toLocaleTimeString('es-VE')}
                 </span>
               </div>
             </div>
           </div>
 
           {/* Card 4: Operaciones de Caja (Corte X, Corte Z, Habladores, Último Ticket) */}
-          <div className="erp-card p-4 space-y-2.5">
-            <div className="grid grid-cols-2 gap-2.5">
+          <div className="erp-card p-3 space-y-2">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => setCorteModalType('X')}
-                className="erp-btn-secondary py-2.5 justify-center"
+                className="erp-btn-secondary py-2 justify-center"
               >
                 <BarChart3 size={14} className="text-[var(--erp-fir-text)]" />
                 <span>Corte X</span>
@@ -1121,7 +1118,7 @@ export const POS: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setCorteModalType('Z')}
-                className="erp-btn-accent py-2.5 justify-center"
+                className="erp-btn-accent py-2 justify-center"
               >
                 <BarChart3 size={14} />
                 <span>Corte Z</span>
@@ -1131,7 +1128,7 @@ export const POS: React.FC = () => {
             <button
               type="button"
               onClick={() => setHabladoresOpen(true)}
-              className="w-full py-2.5 px-4 rounded-xl border border-[var(--erp-border-strong)] bg-[var(--erp-bg-surface-alt)] hover:bg-[var(--erp-bg-hover)] text-[var(--erp-text-primary)] text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full py-2 px-3 rounded-xl border border-[var(--erp-border-strong)] bg-[var(--erp-bg-surface-alt)] hover:bg-[var(--erp-bg-hover)] text-[var(--erp-text-primary)] text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <Tag size={14} className="text-[var(--erp-tomato-600)]" />
               <span>Habladores / Anaquel</span>
@@ -1140,7 +1137,7 @@ export const POS: React.FC = () => {
             <button
               type="button"
               onClick={() => setLastTicketOpen(true)}
-              className="w-full py-2.5 px-4 rounded-xl border border-[var(--erp-fir-border)] bg-[var(--erp-fir-100)] hover:bg-[var(--erp-fir-800)] text-[var(--erp-fir-text)] hover:text-[var(--erp-fir-on-dark)] text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full py-2 px-3 rounded-xl border border-[var(--erp-fir-border)] bg-[var(--erp-fir-100)] hover:bg-[var(--erp-fir-800)] text-[var(--erp-fir-text)] hover:text-[var(--erp-fir-on-dark)] text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <Receipt size={14} />
               <span>Último Ticket</span>

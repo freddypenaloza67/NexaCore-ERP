@@ -10,13 +10,29 @@ import {
   History,
   DollarSign,
   RotateCcw,
-  RefreshCw
+  RefreshCw,
+  KeyRound,
+  ShieldCheck,
+  Copy,
+  LogOut
 } from 'lucide-react';
 import { useApp } from '../AppContext';
 import { formatMoney, validateRIF } from '../utils/formatters';
+import type { LicenseValidationResult } from '../licensing/licenseValidator';
 
-export const Configuration: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'empresa' | 'fiscal'>('empresa');
+interface ConfigurationProps {
+  machineId?: string;
+  licenseState?: LicenseValidationResult;
+  onDeactivateLicense?: () => void;
+}
+
+export const Configuration: React.FC<ConfigurationProps> = ({
+  machineId = '',
+  licenseState,
+  onDeactivateLicense
+}) => {
+  const [activeTab, setActiveTab] = useState<'empresa' | 'fiscal' | 'licencia'>('empresa');
+  const [copiedId, setCopiedId] = useState(false);
   const {
     state,
     bcvSyncStatus,
@@ -132,6 +148,18 @@ export const Configuration: React.FC = () => {
         >
           <Coins size={15} />
           Parámetros Fiscales y Moneda
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('licencia')}
+          className={`px-4 py-3 text-xs font-bold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+            activeTab === 'licencia'
+              ? 'border-[var(--erp-tomato-600)] text-[var(--erp-fir-text)] bg-[var(--erp-bg-surface)] rounded-t-xl'
+              : 'border-transparent text-[var(--erp-text-secondary)] hover:text-[var(--erp-text-primary)]'
+          }`}
+        >
+          <KeyRound size={15} />
+          Licencia Offline (Ed25519)
         </button>
       </div>
 
@@ -381,6 +409,88 @@ export const Configuration: React.FC = () => {
               <div className="flex items-center gap-2 p-3 bg-[var(--erp-fir-100)] border border-[var(--erp-fir-border)] text-[var(--erp-fir-text)] rounded-xl text-xs font-semibold">
                 <Check size={15} />
                 <span>{taxFeedback}</span>
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === 'licencia' && (
+          <div className="space-y-5 max-w-3xl">
+            <div className="border-b border-[var(--erp-border)] pb-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-extrabold text-[var(--erp-text-primary)]">
+                  Estado de Licencia Offline (Ed25519)
+                </h2>
+                <p className="text-xs text-[var(--erp-text-secondary)] mt-0.5">
+                  Validación criptográfica local vinculada al Machine ID de este equipo
+                </p>
+              </div>
+              {licenseState?.valid && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--erp-fir-100)] border border-[var(--erp-fir-border)] text-[var(--erp-fir-text)] text-xs font-extrabold">
+                  <ShieldCheck size={15} />
+                  {licenseState.message}
+                </span>
+              )}
+            </div>
+
+            <div className="erp-surface-alt p-5 space-y-3">
+              <p className="text-xs font-bold text-[var(--erp-text-secondary)]">
+                MACHINE ID DEL EQUIPO ACTUAL
+              </p>
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <div className="flex-1 bg-[var(--erp-bg-surface)] border border-[var(--erp-border-strong)] rounded-xl px-4 py-2.5 font-mono text-sm font-extrabold text-[var(--erp-fir-text)] select-all">
+                  {machineId || 'No disponible'}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!machineId) return;
+                    void navigator.clipboard?.writeText(machineId);
+                    setCopiedId(true);
+                    window.setTimeout(() => setCopiedId(false), 2000);
+                  }}
+                  className="erp-btn-secondary py-2.5 px-4 shrink-0"
+                >
+                  {copiedId ? <Check size={15} /> : <Copy size={15} />}
+                  <span>{copiedId ? '¡Copiado!' : 'Copiar'}</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+              <div className="erp-surface-alt p-4">
+                <p className="text-[var(--erp-text-muted)] mb-1">Vigencia / Vencimiento</p>
+                <p className="font-mono font-extrabold text-sm text-[var(--erp-text-primary)]">
+                  {licenseState?.data?.expiresAt || 'Sin vencimiento'}
+                </p>
+              </div>
+              <div className="erp-surface-alt p-4">
+                <p className="text-[var(--erp-text-muted)] mb-1">Titular</p>
+                <p className="font-bold text-sm text-[var(--erp-text-primary)] truncate">
+                  {licenseState?.data?.customerName || state.company?.name || 'Autorizado'}
+                </p>
+              </div>
+              <div className="erp-surface-alt p-4">
+                <p className="text-[var(--erp-text-muted)] mb-1">Plan / Tipo</p>
+                <p className="font-bold text-sm text-[var(--erp-text-primary)]">
+                  {licenseState?.data?.plan || 'Estándar'}
+                </p>
+              </div>
+            </div>
+
+            {onDeactivateLicense && (
+              <div className="pt-2 border-t border-[var(--erp-border)] flex flex-wrap items-center justify-between gap-3">
+                <p className="text-xs text-[var(--erp-text-secondary)]">
+                  Si necesitas cambiar de licencia o probar otra firma, puedes cerrar la licencia actual y volver a la pantalla de activación.
+                </p>
+                <button
+                  type="button"
+                  onClick={onDeactivateLicense}
+                  className="erp-btn-accent"
+                >
+                  <LogOut size={15} />
+                  <span>Cambiar / Desactivar Licencia</span>
+                </button>
               </div>
             )}
           </div>

@@ -60,7 +60,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) =
       }`}
     >
       {/* Brand Header */}
-      <div className="h-20 px-5 flex items-center justify-between border-b border-white/10 overflow-hidden">
+      <div className="h-16 px-5 flex items-center justify-between border-b border-white/10 overflow-hidden shrink-0">
         {isExpanded ? (
           <div className="flex items-center gap-3 min-w-0">
             <div className="relative w-10 h-10 rounded-xl bg-[#235741] border border-white/15 flex items-center justify-center shrink-0">
@@ -134,11 +134,19 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) =
       </nav>
 
       {/* Footer info */}
-      <div className="p-4 border-t border-white/10 overflow-hidden">
+      <div className="p-3.5 border-t border-white/10 overflow-hidden shrink-0">
         {isExpanded ? (
-          <div className="flex flex-col gap-1">
-            <p className="text-xs text-[#E3EFE8] font-semibold whitespace-nowrap">SENIAT · NIIF Venezuela</p>
-            <p className="text-[11px] text-[#9EC7B0] whitespace-nowrap">NexaCore-ERP v1.0.0</p>
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 border border-white/20 shadow-sm overflow-hidden">
+              <img
+                src="/assets/aistudio/image_e247f22f.png"
+                alt="AITech Soluciones"
+                className="w-full h-full object-contain"
+              />
+            </div>
+            <span className="text-xs font-bold text-[#F7F1E3] tracking-tight truncate whitespace-nowrap">
+              AITech Soluciones
+            </span>
           </div>
         ) : (
           <div className="flex justify-center">
@@ -168,7 +176,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) =
             setHoverExpanded(false);
             setSuppressedId('toggle');
           }}
-          className="absolute -right-3.5 top-20 w-7 h-7 rounded-full bg-[var(--erp-bg-surface)] border border-[var(--erp-border-strong)] text-[var(--erp-text-primary)] hover:bg-[var(--erp-bg-hover)] flex items-center justify-center shadow-sm transition-colors cursor-pointer"
+          className="absolute -right-3.5 top-16 w-7 h-7 rounded-full bg-[var(--erp-bg-surface)] border border-[var(--erp-border-strong)] text-[var(--erp-text-primary)] hover:bg-[var(--erp-bg-hover)] flex items-center justify-center shadow-sm transition-colors cursor-pointer"
           aria-label="Colapsar menú"
         >
           <ChevronLeft size={14} />
