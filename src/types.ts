@@ -11,6 +11,7 @@ export interface Product {
   code: string;
   name: string;
   category: string;
+  costUsd?: number;
   priceUsd: number;
   stock: number;
   unit: string;
@@ -40,11 +41,27 @@ export interface Client {
   creditDays: number;
 }
 
+export type PurchasePackageType =
+  | 'unidad'
+  | 'kg'
+  | 'display'
+  | 'caja'
+  | 'bulto'
+  | 'paquete'
+  | 'litro'
+  | 'docena'
+  | 'servicio';
+
 export interface PurchaseItem {
   id: string;
+  sku?: string;
   description: string;
+  packageType?: PurchasePackageType;
+  unitsPerPackage?: number;
   quantity: number;
   unitPriceUsd: number;
+  unitCostUsd?: number;
+  salePriceUsd?: number;
   ivaRate: 'general' | 'reduced' | 'exempt';
 }
 
@@ -193,6 +210,59 @@ export interface ExchangeRate {
   rate: number;
   date: string;
   history: RateHistoryItem[];
+  autoSync?: boolean;
+  source?: string;
+}
+
+export type PosPaymentMethod =
+  | 'efectivo_bs'
+  | 'efectivo_usd'
+  | 'pago_movil'
+  | 'punto_venta'
+  | 'zelle'
+  | 'credito';
+
+export interface PosCartItem {
+  id: string;
+  productId: string;
+  code: string;
+  description: string;
+  quantity: number;
+  unitPriceUsd: number;
+  ivaRate: 'general' | 'reduced' | 'exempt';
+}
+
+export interface PosTicket {
+  id: string;
+  saleId: string;
+  invoiceNumber: string;
+  controlNumber: string;
+  date: string;
+  branch: string;
+  cashier: string;
+  clientId: string;
+  clientName: string;
+  clientRif: string;
+  items: PosCartItem[];
+  subtotalUsd: number;
+  totalIvaUsd: number;
+  totalUsd: number;
+  totalBs: number;
+  exchangeRate: number;
+  paymentMethod: PosPaymentMethod;
+  amountTenderedUsd: number;
+  changeUsd: number;
+  changeBs: number;
+  includedInZCut: boolean;
+}
+
+export interface PosHeldTicket {
+  id: string;
+  createdAt: string;
+  clientId: string;
+  clientName: string;
+  branch: string;
+  items: PosCartItem[];
 }
 
 export interface AppState {
@@ -208,4 +278,9 @@ export interface AppState {
   accounts: Account[];
   journalEntries: JournalEntry[];
   periods: AccountingPeriod[];
+  // Punto de Venta (POS)
+  posTickets?: PosTicket[];
+  posHeldTickets?: PosHeldTicket[];
+  posLastZCutAt?: string;
 }
+

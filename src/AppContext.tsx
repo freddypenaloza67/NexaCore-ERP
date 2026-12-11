@@ -2,23 +2,48 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import type {
   Company, TaxRates, AppState, Product, Supplier, PurchaseInvoice,
   Client, SalesInvoice, Account, JournalEntry, AccountingPeriod,
-  JournalEntryLine
+  JournalEntryLine, PosCartItem, PosPaymentMethod, PosTicket, PosHeldTicket
 } from './types';
 import { round2 } from './utils/formatters';
+import { fetchBcvOfficialRate } from './utils/bcvRate';
+import { allocateSingleUniqueSku } from './utils/sku';
+
+interface CompletePosSaleInput {
+  sale: Omit<SalesInvoice, 'id'>;
+  cartItems: PosCartItem[];
+  branch: string;
+  cashier: string;
+  clientName: string;
+  clientRif: string;
+  paymentMethod: PosPaymentMethod;
+  amountTenderedUsd: number;
+  changeUsd: number;
+  changeBs: number;
+}
+
+export interface BcvSyncStatus {
+  loading: boolean;
+  lastSyncedAt: string | null;
+  error: string | null;
+}
 
 interface AppContextType {
   state: AppState;
+  bcvSyncStatus: BcvSyncStatus;
   // Company
   setCompany: (company: Company) => void;
   // Exchange & Tax
-  updateExchangeRate: (rate: number) => void;
+  updateExchangeRate: (rate: number, source?: string) => void;
+  syncBcvRate: () => Promise<{ success: boolean; rate?: number; error?: string }>;
+  setAutoBcvSync: (enabled: boolean) => void;
   updateTaxRates: (rates: TaxRates) => void;
   // Products
   addProduct: (product: Omit<Product, 'id'>) => void;
+  updateProduct: (product: Product) => void;
   // Suppliers & Purchases
-  addSupplier: (supplier: Omit<Supplier, 'id'>) => void;
+  addSupplier: (supplier: Omit<Supplier, 'id'>) => Supplier;
   updateSupplier: (supplier: Supplier) => void;
-  addPurchase: (purchase: Omit<PurchaseInvoice, 'id'>) => void;
+  addPurchase: (purchase: Omit<PurchaseInvoice, 'id'>, syncInventory?: boolean) => void;
   // Clients & Sales
   addClient: (client: Omit<Client, 'id'>) => void;
   updateClient: (client: Client) => void;
@@ -32,7 +57,12 @@ interface AppContextType {
   unpostJournalEntry: (id: string) => void;
   // Auto-generation functions
   generatePurchaseEntry: (purchase: PurchaseInvoice) => JournalEntry;
-  generateSaleEntry: (sale: SalesInvoice) => JournalEntry;
+  generateSaleEntry: (sale: SalesInvoice, isCashPos?: boolean) => JournalEntry;
+  // POS Operations
+  completePosSale: (input: CompletePosSaleInput) => { sale: SalesInvoice; ticket: PosTicket };
+  savePosHeldTicket: (held: Omit<PosHeldTicket, 'id'>) => void;
+  removePosHeldTicket: (id: string) => void;
+  closePosZCut: () => number;
   // Period Management & Fiscal Close (Carry-Forward)
   addPeriod: (period: Omit<AccountingPeriod, 'id'>) => void;
   closePeriodWithCarryForward: (periodId: string, userId?: string) => { success: boolean; message: string; closingEntryId?: string };
@@ -60,7 +90,8 @@ const INITIAL_TAX_RATES: TaxRates = {
 const INITIAL_PRODUCTS: Product[] = [
   { id: 'prod-1', code: 'PROD-001', name: 'Aceite de Maíz 1L', category: 'Alimentos', priceUsd: 4.50, stock: 250, unit: 'Litros' },
   { id: 'prod-2', code: 'PROD-002', name: 'Harina P.A.N. 1Kg', category: 'Alimentos', priceUsd: 1.20, stock: 500, unit: 'Kg' },
-  { id: 'prod-3', code: 'PROD-003', name: 'Servidor Dell PowerEdge', category: 'Tecnología', priceUsd: 2500.00, stock: 4, unit: 'Unid' }
+  { id: 'prod-3', code: 'PROD-003', name: 'Servidor Dell PowerEdge', category: 'Tecnología', priceUsd: 2500.00, stock: 4, unit: 'Unid' },
+  { id: 'prod-4', code: 'PROD-004', name: 'Café Molido Premium 500g', category: 'Alimentos', priceUsd: 5.80, stock: 120, unit: 'Unid' }
 ];
 
 const INITIAL_SUPPLIERS: Supplier[] = [
@@ -177,10 +208,12 @@ const INITIAL_PERIODS: AccountingPeriod[] = [
 const INITIAL_STATE: AppState = {
   company: DEFAULT_COMPANY,
   exchangeRate: {
-    rate: 55.40,
+    rate: 938.40,
     date: new Date().toISOString(),
+    autoSync: true,
+    source: 'BCV Oficial',
     history: [
-      { id: 'hist-1', rate: 55.40, date: new Date().toISOString() }
+      { id: 'hist-1', rate: 938.40, date: new Date().toISOString() }
     ]
   },
   taxRates: INITIAL_TAX_RATES,
@@ -191,12 +224,14 @@ const INITIAL_STATE: AppState = {
   sales: [],
   accounts: INITIAL_ACCOUNTS,
   journalEntries: [],
-  periods: INITIAL_PERIODS
+  periods: INITIAL_PERIODS,
+  posTickets: [],
+  posHeldTickets: []
 };
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, setState] = useState<AppState>(() => {
-    const saved = localStorage.getItem('contaoffice_cloud_state');
+    const saved = localStorage.getItem('nexacore_erp_state') ?? localStorage.getItem('contaoffice_cloud_state');
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
@@ -209,6 +244,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           if (!parsed.accounts) parsed.accounts = INITIAL_ACCOUNTS;
           if (!parsed.journalEntries) parsed.journalEntries = [];
           if (!parsed.periods) parsed.periods = INITIAL_PERIODS;
+          if (!parsed.posTickets) parsed.posTickets = [];
+          if (!parsed.posHeldTickets) parsed.posHeldTickets = [];
+          if (parsed.exchangeRate && parsed.exchangeRate.autoSync === undefined) {
+            parsed.exchangeRate.autoSync = true;
+          }
           return parsed;
         }
       } catch {
@@ -218,8 +258,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return INITIAL_STATE;
   });
 
+  const [bcvSyncStatus, setBcvSyncStatus] = useState<BcvSyncStatus>({
+    loading: false,
+    lastSyncedAt: null,
+    error: null
+  });
+
   useEffect(() => {
-    localStorage.setItem('contaoffice_cloud_state', JSON.stringify(state));
+    localStorage.setItem('nexacore_erp_state', JSON.stringify(state));
   }, [state]);
 
   // ========== COMPANY ==========
@@ -228,18 +274,92 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   // ========== EXCHANGE & TAX ==========
-  const updateExchangeRate = (rate: number) => {
+  const updateExchangeRate = useCallback((rate: number, source = 'Manual') => {
     const now = new Date().toISOString();
-    const historyItem = { id: `hist-${Date.now()}`, rate, date: now };
+    const roundedRate = round2(rate);
+    const historyItem = { id: `hist-${Date.now()}`, rate: roundedRate, date: now };
+    setState(prev => {
+      const sameRate = Math.abs(prev.exchangeRate.rate - roundedRate) < 0.001;
+      return {
+        ...prev,
+        exchangeRate: {
+          ...prev.exchangeRate,
+          rate: roundedRate,
+          date: now,
+          source,
+          history: sameRate
+            ? prev.exchangeRate.history
+            : [historyItem, ...(prev.exchangeRate.history || [])]
+        }
+      };
+    });
+  }, []);
+
+  const syncBcvRate = useCallback(async () => {
+    setBcvSyncStatus(prev => ({ ...prev, loading: true, error: null }));
+    try {
+      const result = await fetchBcvOfficialRate();
+      updateExchangeRate(result.rate, result.source);
+      setBcvSyncStatus({
+        loading: false,
+        lastSyncedAt: new Date().toISOString(),
+        error: null
+      });
+      return { success: true, rate: result.rate };
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'No se pudo conectar con BCV';
+      setBcvSyncStatus(prev => ({
+        ...prev,
+        loading: false,
+        error: message
+      }));
+      return { success: false, error: message };
+    }
+  }, [updateExchangeRate]);
+
+  const setAutoBcvSync = useCallback((enabled: boolean) => {
     setState(prev => ({
       ...prev,
       exchangeRate: {
-        rate,
-        date: now,
-        history: [historyItem, ...(prev.exchangeRate.history || [])]
+        ...prev.exchangeRate,
+        autoSync: enabled
       }
     }));
-  };
+  }, []);
+
+  // Sincronización automática con el BCV al arrancar y cada 30 minutos
+  const isAutoBcvEnabled = state.exchangeRate.autoSync !== false;
+  useEffect(() => {
+    if (!isAutoBcvEnabled) return;
+    let active = true;
+
+    const runSync = async () => {
+      try {
+        const result = await fetchBcvOfficialRate();
+        if (!active) return;
+        updateExchangeRate(result.rate, result.source);
+        setBcvSyncStatus({
+          loading: false,
+          lastSyncedAt: new Date().toISOString(),
+          error: null
+        });
+      } catch (err) {
+        if (!active) return;
+        const message = err instanceof Error ? err.message : 'No se pudo consultar tasa BCV';
+        setBcvSyncStatus(prev => ({ ...prev, loading: false, error: message }));
+      }
+    };
+
+    void runSync();
+    const intervalId = window.setInterval(() => {
+      void runSync();
+    }, 30 * 60 * 1000);
+
+    return () => {
+      active = false;
+      window.clearInterval(intervalId);
+    };
+  }, [isAutoBcvEnabled, updateExchangeRate]);
 
   const updateTaxRates = (rates: TaxRates) => {
     setState(prev => ({ ...prev, taxRates: rates }));
@@ -251,10 +371,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setState(prev => ({ ...prev, products: [...prev.products, newProduct] }));
   };
 
+  const updateProduct = (updatedProduct: Product) => {
+    setState(prev => ({
+      ...prev,
+      products: prev.products.map(p => (p.id === updatedProduct.id ? updatedProduct : p))
+    }));
+  };
+
   // ========== SUPPLIERS & PURCHASES ==========
-  const addSupplier = (supplierData: Omit<Supplier, 'id'>) => {
+  const addSupplier = (supplierData: Omit<Supplier, 'id'>): Supplier => {
     const newSupplier: Supplier = { ...supplierData, id: `sup-${Date.now()}` };
     setState(prev => ({ ...prev, suppliers: [...prev.suppliers, newSupplier] }));
+    return newSupplier;
   };
 
   const updateSupplier = (updatedSupplier: Supplier) => {
@@ -264,11 +392,84 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }));
   };
 
-  const addPurchase = (purchaseData: Omit<PurchaseInvoice, 'id'>) => {
-    const newPurchase: PurchaseInvoice = { ...purchaseData, id: `pur-${Date.now()}` };
-    setState(prev => ({ ...prev, purchases: [newPurchase, ...prev.purchases] }));
-    const entry = generatePurchaseEntry(newPurchase);
-    addJournalEntry(entry);
+  const addPurchase = (purchaseData: Omit<PurchaseInvoice, 'id'>, syncInventory = false) => {
+    const nowId = Date.now();
+    const newPurchase: PurchaseInvoice = { ...purchaseData, id: `pur-${nowId}` };
+    const normCode = (val: string) => val.replace(/\s+/g, '').toUpperCase().replace(/^0+(?=\d)/, '');
+
+    setState(prev => {
+      const targetInv = normCode(newPurchase.invoiceNumber);
+      const isDuplicate =
+        targetInv.length > 0 &&
+        prev.purchases.some(
+          p => p.supplierId === newPurchase.supplierId && normCode(p.invoiceNumber) === targetInv
+        );
+
+      if (isDuplicate) {
+        return prev;
+      }
+
+      const entry = generatePurchaseEntry(newPurchase, prev.suppliers);
+      let nextProducts = prev.products;
+
+      if (syncInventory && newPurchase.type !== 'nota_credito') {
+        nextProducts = [...prev.products];
+        newPurchase.items.forEach((item, idx) => {
+          if (item.packageType === 'servicio') return;
+          const unitsPerPkg = item.unitsPerPackage && item.unitsPerPackage > 0 ? item.unitsPerPackage : 1;
+          const qtyToAdd = round2(item.quantity * unitsPerPkg);
+          const unitCost = round2(
+            item.unitCostUsd !== undefined ? item.unitCostUsd : item.unitPriceUsd / unitsPerPkg
+          );
+          const salePrice = round2(
+            item.salePriceUsd !== undefined && item.salePriceUsd > 0 ? item.salePriceUsd : unitCost
+          );
+          const sellUnit =
+            item.packageType === 'kg'
+              ? 'Kg'
+              : item.packageType === 'litro'
+                ? 'Litros'
+                : 'Unid';
+
+          const existingCodes = nextProducts.map(p => p.code);
+          const skuCode =
+            (item.sku || '').trim() || allocateSingleUniqueSku(existingCodes);
+
+          const existingIdx = nextProducts.findIndex(
+            p => p.code.trim().toUpperCase() === skuCode.toUpperCase()
+          );
+
+          if (existingIdx >= 0) {
+            const existing = nextProducts[existingIdx];
+            nextProducts[existingIdx] = {
+              ...existing,
+              stock: round2(existing.stock + qtyToAdd),
+              costUsd: unitCost,
+              priceUsd: salePrice > 0 ? salePrice : existing.priceUsd,
+              unit: existing.unit || sellUnit
+            };
+          } else {
+            nextProducts.push({
+              id: `prod-${nowId}-${idx}`,
+              code: skuCode,
+              name: item.description.trim(),
+              category: 'General',
+              costUsd: unitCost,
+              priceUsd: salePrice,
+              stock: qtyToAdd,
+              unit: sellUnit
+            });
+          }
+        });
+      }
+
+      return {
+        ...prev,
+        purchases: [newPurchase, ...prev.purchases],
+        journalEntries: [entry, ...prev.journalEntries],
+        products: nextProducts
+      };
+    });
   };
 
   // ========== CLIENTS & SALES ==========
@@ -338,7 +539,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   // ========== AUTO-GENERATION: PURCHASE ENTRY ==========
-  const generatePurchaseEntry = useCallback((purchase: PurchaseInvoice): JournalEntry => {
+  const generatePurchaseEntry = useCallback((purchase: PurchaseInvoice, suppliersList = state.suppliers): JournalEntry => {
     const rate = state.exchangeRate.rate;
     const lines: Omit<JournalEntryLine, 'id'>[] = [];
     let totalDebitUsd = 0, totalCreditUsd = 0;
@@ -364,7 +565,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       });
     };
 
-    const supplier = state.suppliers.find(s => s.id === purchase.supplierId);
+    const supplier = suppliersList.find(s => s.id === purchase.supplierId);
     const supplierName = supplier?.name || 'Proveedor';
 
     if (purchase.baseGeneral + purchase.baseReduced + purchase.baseExempt > 0) {
@@ -408,7 +609,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [state.accounts, state.exchangeRate.rate, state.journalEntries, state.suppliers]);
 
   // ========== AUTO-GENERATION: SALE ENTRY ==========
-  const generateSaleEntry = useCallback((sale: SalesInvoice): JournalEntry => {
+  const generateSaleEntry = useCallback((sale: SalesInvoice, isCashPos = false): JournalEntry => {
     const rate = state.exchangeRate.rate;
     const lines: Omit<JournalEntryLine, 'id'>[] = [];
     let totalDebitUsd = 0, totalCreditUsd = 0;
@@ -435,10 +636,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
 
     const client = state.clients.find(c => c.id === sale.clientId);
-    const clientName = client?.name || 'Cliente';
+    const clientName = sale.clientId === 'cli-contado' ? 'CLIENTE CONTADO' : (client?.name || 'Cliente');
 
-    addLine('1-1-02-001', sale.totalAmountUsd, 0,
-      `Factura Venta ${sale.invoiceNumber} - ${clientName}`, 'sale', sale.id);
+    addLine(
+      isCashPos ? '1-1-01-001' : '1-1-02-001',
+      sale.totalAmountUsd,
+      0,
+      `${isCashPos ? 'Venta POS' : 'Factura Venta'} ${sale.invoiceNumber} - ${clientName}`,
+      'sale',
+      sale.id
+    );
 
     const baseTotal = sale.baseGeneral + sale.baseReduced + sale.baseExempt;
     if (baseTotal > 0) {
@@ -467,16 +674,92 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       date: sale.date,
       period,
       number,
-      concept: `Venta Factura N° ${sale.invoiceNumber} - ${clientName}`,
+      concept: `${isCashPos ? 'Venta POS' : 'Venta Factura'} N° ${sale.invoiceNumber} - ${clientName}`,
       referenceType: 'sale',
       referenceId: sale.id,
       lines: lines.map(l => ({ ...l, id: `jel-${Date.now()}-${Math.random()}` })),
       totalDebitUsd, totalCreditUsd, totalDebitBs, totalCreditBs,
       isPosted: true,
       createdAt: new Date().toISOString(),
-      createdBy: 'Sistema Automático'
+      createdBy: isCashPos ? 'Punto de Venta (POS)' : 'Sistema Automático'
     };
   }, [state.accounts, state.exchangeRate.rate, state.journalEntries, state.clients]);
+
+  // ========== POS OPERATIONS ==========
+  const completePosSale = (input: CompletePosSaleInput) => {
+    const nowId = Date.now();
+    const newSale: SalesInvoice = { ...input.sale, id: `sal-${nowId}` };
+    const isCashPos = input.paymentMethod !== 'credito';
+    const entry = generateSaleEntry(newSale, isCashPos);
+
+    const newTicket: PosTicket = {
+      id: `pos-${nowId}`,
+      saleId: newSale.id,
+      invoiceNumber: newSale.invoiceNumber,
+      controlNumber: newSale.controlNumber,
+      date: newSale.date,
+      branch: input.branch,
+      cashier: input.cashier,
+      clientId: newSale.clientId,
+      clientName: input.clientName,
+      clientRif: input.clientRif,
+      items: input.cartItems,
+      subtotalUsd: round2(newSale.baseGeneral + newSale.baseReduced + newSale.baseExempt),
+      totalIvaUsd: newSale.totalIva,
+      totalUsd: newSale.totalAmountUsd,
+      totalBs: newSale.totalAmountBs,
+      exchangeRate: state.exchangeRate.rate,
+      paymentMethod: input.paymentMethod,
+      amountTenderedUsd: input.amountTenderedUsd,
+      changeUsd: input.changeUsd,
+      changeBs: input.changeBs,
+      includedInZCut: false
+    };
+
+    const qtyByProduct = new Map<string, number>();
+    input.cartItems.forEach(item => {
+      qtyByProduct.set(item.productId, (qtyByProduct.get(item.productId) || 0) + item.quantity);
+    });
+
+    setState(prev => ({
+      ...prev,
+      sales: [newSale, ...prev.sales],
+      journalEntries: [entry, ...prev.journalEntries],
+      products: prev.products.map(p => {
+        const deducted = qtyByProduct.get(p.id) || 0;
+        if (!deducted) return p;
+        return { ...p, stock: Math.max(0, round2(p.stock - deducted)) };
+      }),
+      posTickets: [newTicket, ...(prev.posTickets || [])]
+    }));
+
+    return { sale: newSale, ticket: newTicket };
+  };
+
+  const savePosHeldTicket = (held: Omit<PosHeldTicket, 'id'>) => {
+    const newHeld: PosHeldTicket = { ...held, id: `hold-${Date.now()}` };
+    setState(prev => ({
+      ...prev,
+      posHeldTickets: [newHeld, ...(prev.posHeldTickets || [])]
+    }));
+  };
+
+  const removePosHeldTicket = (id: string) => {
+    setState(prev => ({
+      ...prev,
+      posHeldTickets: (prev.posHeldTickets || []).filter(h => h.id !== id)
+    }));
+  };
+
+  const closePosZCut = (): number => {
+    const pending = (state.posTickets || []).filter(t => !t.includedInZCut).length;
+    setState(prev => ({
+      ...prev,
+      posLastZCutAt: new Date().toISOString(),
+      posTickets: (prev.posTickets || []).map(t => ({ ...t, includedInZCut: true }))
+    }));
+    return pending;
+  };
 
   // ========== PERIOD MANAGEMENT & FISCAL CLOSE (CARRY-FORWARD) ==========
   const addPeriod = (periodData: Omit<AccountingPeriod, 'id'>) => {
@@ -707,10 +990,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   return (
     <AppContext.Provider value={{
       state,
+      bcvSyncStatus,
       setCompany,
       updateExchangeRate,
+      syncBcvRate,
+      setAutoBcvSync,
       updateTaxRates,
       addProduct,
+      updateProduct,
       addSupplier,
       updateSupplier,
       addPurchase,
@@ -725,6 +1012,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       unpostJournalEntry,
       generatePurchaseEntry,
       generateSaleEntry,
+      completePosSale,
+      savePosHeldTicket,
+      removePosHeldTicket,
+      closePosZCut,
       addPeriod,
       closePeriodWithCarryForward,
       reopenPeriod,

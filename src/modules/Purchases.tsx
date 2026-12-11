@@ -7,7 +7,8 @@ import {
   Search,
   Filter,
   Download,
-  Edit3
+  Edit3,
+  Sparkles
 } from 'lucide-react';
 import { useApp } from '../AppContext';
 import type { Supplier, PurchaseInvoice } from '../types';
@@ -18,27 +19,37 @@ import { PurchaseModal } from '../components/PurchaseModal';
 export const Purchases: React.FC = () => {
   const { state, addSupplier, updateSupplier, addPurchase } = useApp();
 
-  // Tab state
   const [activeTab, setActiveTab] = useState<'proveedores' | 'registro' | 'libro'>('proveedores');
-
-  // Modals
   const [supplierModalOpen, setSupplierModalOpen] = useState(false);
   const [editingSupplier, setEditingSupplier] = useState<Supplier | null>(null);
   const [purchaseModalOpen, setPurchaseModalOpen] = useState(false);
   const [editingPurchase, setEditingPurchase] = useState<PurchaseInvoice | null>(null);
+  const [startWithAiUpload, setStartWithAiUpload] = useState(false);
 
-  // Filters
   const [supplierSearch, setSupplierSearch] = useState('');
   const [purchaseSearch, setPurchaseSearch] = useState('');
-  const [libroMes, setLibroMes] = useState(new Date().getMonth());
-  const [libroAno, setLibroAno] = useState(new Date().getFullYear());
+  const [libroMes, setLibroMes] = useState(() => new Date().getMonth());
+  const [libroAno, setLibroAno] = useState(() => new Date().getFullYear());
 
-  // Filtered data
   const filteredSuppliers = useMemo(() =>
     state.suppliers.filter(s =>
       s.name.toLowerCase().includes(supplierSearch.toLowerCase()) ||
       s.rif.toLowerCase().includes(supplierSearch.toLowerCase())
     ), [state.suppliers, supplierSearch]);
+
+  const filteredRegistryPurchases = useMemo(() => {
+    const q = purchaseSearch.trim().toLowerCase();
+    return state.purchases.filter(p => {
+      if (!q) return true;
+      const s = state.suppliers.find(sup => sup.id === p.supplierId);
+      return (
+        p.invoiceNumber.toLowerCase().includes(q) ||
+        p.controlNumber.toLowerCase().includes(q) ||
+        (s?.name.toLowerCase().includes(q) ?? false) ||
+        (s?.rif.toLowerCase().includes(q) ?? false)
+      );
+    });
+  }, [state.purchases, state.suppliers, purchaseSearch]);
 
   const filteredPurchases = useMemo(() =>
     state.purchases.filter(p => {
@@ -50,7 +61,6 @@ export const Purchases: React.FC = () => {
       return matchesSearch && matchesMonth && matchesYear;
     }), [state.purchases, purchaseSearch, libroMes, libroAno]);
 
-  // Libro de Compras Totals
   const libroTotals = useMemo(() => {
     return filteredPurchases.reduce((acc, p) => {
       acc.baseGeneral += p.baseGeneral;
@@ -80,8 +90,8 @@ export const Purchases: React.FC = () => {
     }
   };
 
-  const handleSavePurchase = (data: Omit<PurchaseInvoice, 'id'>) => {
-    addPurchase(data);
+  const handleSavePurchase = (data: Omit<PurchaseInvoice, 'id'>, syncInventory = false) => {
+    addPurchase(data, syncInventory);
   };
 
   const openCreateSupplier = () => {
@@ -96,7 +106,44 @@ export const Purchases: React.FC = () => {
 
   const openCreatePurchase = () => {
     setEditingPurchase(null);
+    setStartWithAiUpload(false);
     setPurchaseModalOpen(true);
+  };
+
+  const openCreatePurchaseWithAi = () => {
+    setEditingPurchase(null);
+    setStartWithAiUpload(true);
+    setPurchaseModalOpen(true);
+  };
+
+  const handleExportLibroTxt = () => {
+    const header = 'Fecha\tTipo\tControl\tFactura\tRIF\tProveedor\tBaseGeneral\tBaseReducida\tBaseExenta\tIVA\tTotalUSD\tRetIVA\tRetISLR';
+    const rows = filteredPurchases.map(p => {
+      const s = state.suppliers.find(sup => sup.id === p.supplierId);
+      return [
+        new Date(p.date).toLocaleDateString('es-VE'),
+        p.type,
+        p.controlNumber,
+        p.invoiceNumber,
+        s?.rif || '',
+        s?.name || '',
+        p.baseGeneral.toFixed(2),
+        p.baseReduced.toFixed(2),
+        p.baseExempt.toFixed(2),
+        p.totalIva.toFixed(2),
+        p.totalAmountUsd.toFixed(2),
+        p.withholdingIva.toFixed(2),
+        p.withholdingIslr.toFixed(2),
+      ].join('\t');
+    });
+    const content = [header, ...rows].join('\r\n');
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `LIBRO_COMPRAS_${libroAno}_${String(libroMes + 1).padStart(2, '0')}.txt`;
+    link.click();
+    URL.revokeObjectURL(url);
   };
 
   const meses = [
@@ -105,51 +152,54 @@ export const Purchases: React.FC = () => {
   ];
 
   return (
-    <div className="p-8 max-w-7xl mx-auto space-y-8 bg-slate-50/50 min-h-full">
-      {/* Title */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200/60 pb-6">
+    <div className="space-y-6">
+      {/* Encabezado */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[var(--erp-border)] pb-5">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-2xl font-extrabold text-[var(--erp-text-primary)] tracking-tight">
             Compras y Proveedores
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="text-sm text-[var(--erp-text-secondary)] mt-1">
             Gestión de proveedores, registro de facturas con retenciones y Libro de Compras SENIAT.
           </p>
         </div>
 
-        {/* Tab pills */}
-        <div className="inline-flex p-1 bg-slate-200/60 rounded-2xl self-start md:self-auto">
+        {/* Pestañas */}
+        <div className="inline-flex p-1 bg-[var(--erp-bg-surface-alt)] border border-[var(--erp-border)] rounded-xl self-start md:self-auto">
           <button
+            type="button"
             onClick={() => setActiveTab('proveedores')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
               activeTab === 'proveedores'
-                ? 'bg-white text-blue-700 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-[var(--erp-fir-800)] text-[var(--erp-fir-on-dark)]'
+                : 'text-[var(--erp-text-secondary)] hover:text-[var(--erp-text-primary)]'
             }`}
           >
-            <Truck size={16} />
+            <Truck size={15} />
             <span>Proveedores ({state.suppliers.length})</span>
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('registro')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
               activeTab === 'registro'
-                ? 'bg-white text-blue-700 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-[var(--erp-fir-800)] text-[var(--erp-fir-on-dark)]'
+                : 'text-[var(--erp-text-secondary)] hover:text-[var(--erp-text-primary)]'
             }`}
           >
-            <FileText size={16} />
+            <FileText size={15} />
             <span>Registro de Compras</span>
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('libro')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
               activeTab === 'libro'
-                ? 'bg-white text-blue-700 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-[var(--erp-fir-800)] text-[var(--erp-fir-on-dark)]'
+                : 'text-[var(--erp-text-secondary)] hover:text-[var(--erp-text-primary)]'
             }`}
           >
-            <BookOpen size={16} />
+            <BookOpen size={15} />
             <span>Libro de Compras</span>
           </button>
         </div>
@@ -157,90 +207,80 @@ export const Purchases: React.FC = () => {
 
       {/* TAB: PROVEEDORES */}
       {activeTab === 'proveedores' && (
-        <div className="space-y-6">
+        <div className="space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-bold text-[var(--erp-text-primary)]">
                 Catálogo de Proveedores
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-[var(--erp-text-secondary)] mt-0.5">
                 Administra los datos fiscales y porcentajes de retención de tus proveedores.
               </p>
             </div>
-            <button
-              onClick={openCreateSupplier}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md shadow-blue-600/15 transition-all cursor-pointer"
-            >
-              <Plus size={16} />
+            <button type="button" onClick={openCreateSupplier} className="erp-btn-primary self-start sm:self-auto">
+              <Plus size={15} />
               <span>Registrar Proveedor</span>
             </button>
           </div>
 
-          <div className="flex gap-4 mb-4">
-            <div className="relative flex-1 max-w-md">
-              <Search size={16} className="absolute left-3.5 top-3 text-slate-400" />
-              <input
-                type="text"
-                placeholder="Buscar por nombre o RIF..."
-                value={supplierSearch}
-                onChange={(e) => setSupplierSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200/80 rounded-xl text-xs text-slate-800 font-medium focus:ring-2 focus:ring-blue-500 outline-none"
-              />
-            </div>
+          <div className="relative max-w-md">
+            <Search size={16} className="absolute left-3.5 top-3 text-[var(--erp-text-muted)]" />
+            <input
+              type="text"
+              placeholder="Buscar por nombre o RIF..."
+              value={supplierSearch}
+              onChange={(e) => setSupplierSearch(e.target.value)}
+              className="erp-input pl-10 text-xs"
+            />
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+          <div className="erp-card overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider bg-slate-50/50">
-                    <th className="py-4 px-6">Proveedor</th>
-                    <th className="py-4 px-6">RIF</th>
-                    <th className="py-4 px-6 hidden md:table-cell">Contacto</th>
-                    <th className="py-4 px-6 text-center">Ret. IVA</th>
-                    <th className="py-4 px-6 text-center">Ret. ISLR</th>
-                    <th className="py-4 px-6 text-right">Acciones</th>
+                  <tr className="border-b border-[var(--erp-border)] text-[11px] font-bold text-[var(--erp-text-secondary)] bg-[var(--erp-bg-surface-alt)]">
+                    <th className="py-3.5 px-5">Proveedor</th>
+                    <th className="py-3.5 px-5">RIF</th>
+                    <th className="py-3.5 px-5 hidden md:table-cell">Contacto</th>
+                    <th className="py-3.5 px-5 text-center">Ret. IVA</th>
+                    <th className="py-3.5 px-5 text-center">Ret. ISLR</th>
+                    <th className="py-3.5 px-5 text-right">Acciones</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-sm">
+                <tbody className="divide-y divide-[var(--erp-border)] text-sm">
                   {filteredSuppliers.map((supplier) => (
-                    <tr key={supplier.id} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="py-4 px-6">
+                    <tr key={supplier.id} className="hover:bg-[var(--erp-bg-hover)]/45 transition-colors">
+                      <td className="py-3.5 px-5">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center shrink-0">
-                            <Truck size={18} />
+                          <div className="w-9 h-9 bg-[var(--erp-tomato-100)] text-[var(--erp-tomato-600)] rounded-xl flex items-center justify-center shrink-0">
+                            <Truck size={17} />
                           </div>
                           <div>
-                            <div className="font-bold text-slate-900 leading-snug">{supplier.name}</div>
-                            <span className="text-[10px] text-slate-400">{supplier.address}</span>
+                            <div className="font-bold text-[var(--erp-text-primary)] leading-snug">{supplier.name}</div>
+                            <span className="text-xs text-[var(--erp-text-muted)]">{supplier.address}</span>
                           </div>
                         </div>
                       </td>
-                      <td className="py-4 px-6 font-mono font-bold text-slate-700 text-xs">{supplier.rif}</td>
-                      <td className="py-4 px-6 hidden md:table-cell text-slate-600 text-xs">
+                      <td className="py-3.5 px-5 font-mono font-bold text-[var(--erp-text-secondary)] text-xs">{supplier.rif}</td>
+                      <td className="py-3.5 px-5 hidden md:table-cell text-[var(--erp-text-secondary)] text-xs">
                         <div>{supplier.phone}</div>
                         <div>{supplier.email}</div>
                       </td>
-                      <td className="py-4 px-6 text-center">
-                        <span className="px-2.5 py-1 bg-blue-50 text-blue-700 border border-blue-100 rounded-full text-xs font-bold">
-                          {supplier.withholdingIvaRate}%
-                        </span>
+                      <td className="py-3.5 px-5 text-center font-mono tabular-nums text-xs font-bold text-[var(--erp-fir-text)]">
+                        {supplier.withholdingIvaRate}%
                       </td>
-                      <td className="py-4 px-6 text-center">
-                        <span className="px-2.5 py-1 bg-rose-50 text-rose-700 border border-rose-100 rounded-full text-xs font-bold">
-                          {supplier.withholdingIslrRate}%
-                        </span>
+                      <td className="py-3.5 px-5 text-center font-mono tabular-nums text-xs font-bold text-[var(--erp-tomato-600)]">
+                        {supplier.withholdingIslrRate}%
                       </td>
-                      <td className="py-4 px-6 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
-                          <button
-                            onClick={() => openEditSupplier(supplier)}
-                            className="p-2 hover:bg-slate-100 text-slate-400 hover:text-blue-600 rounded-lg transition-colors cursor-pointer"
-                            title="Editar"
-                          >
-                            <Edit3 size={16} />
-                          </button>
-                        </div>
+                      <td className="py-3.5 px-5 text-right">
+                        <button
+                          type="button"
+                          onClick={() => openEditSupplier(supplier)}
+                          className="p-2 hover:bg-[var(--erp-fir-100)] text-[var(--erp-text-muted)] hover:text-[var(--erp-fir-text)] rounded-lg transition-colors cursor-pointer"
+                          title="Editar"
+                        >
+                          <Edit3 size={15} />
+                        </button>
                       </td>
                     </tr>
                   ))}
@@ -248,10 +288,10 @@ export const Purchases: React.FC = () => {
               </table>
             </div>
             {filteredSuppliers.length === 0 && (
-              <div className="p-8 text-center text-slate-400">
-                <Truck size={32} className="mx-auto mb-2 opacity-50" />
+              <div className="p-8 text-center text-[var(--erp-text-muted)]">
+                <Truck size={30} className="mx-auto mb-2 opacity-60" />
                 <p className="text-xs">No hay proveedores registrados</p>
-                <button onClick={openCreateSupplier} className="mt-2 text-xs text-blue-600 hover:underline">
+                <button type="button" onClick={openCreateSupplier} className="mt-2 text-xs font-bold text-[var(--erp-fir-text)] hover:underline cursor-pointer">
                   Registrar el primero
                 </button>
               </div>
@@ -262,92 +302,88 @@ export const Purchases: React.FC = () => {
 
       {/* TAB: REGISTRO DE COMPRAS */}
       {activeTab === 'registro' && (
-        <div className="space-y-6">
+        <div className="space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-bold text-[var(--erp-text-primary)]">
                 Registro de Facturas de Compra
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-[var(--erp-text-secondary)] mt-0.5">
                 Emite el registro con cálculo automático de IVA, Ret. IVA (75%), Ret. ISLR y conversión Bs/USD.
               </p>
             </div>
-            <button
-              onClick={openCreatePurchase}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md shadow-blue-600/15 transition-all cursor-pointer"
-            >
-              <Plus size={16} />
-              <span>Registrar Factura de Compra</span>
-            </button>
-          </div>
-
-          <div className="flex gap-4 mb-4">
-            <div className="relative flex-1 max-w-md">
-              <Search size={16} className="absolute left-3.5 top-3 text-slate-400" />
-              <input
-                type="text"
-                placeholder="Buscar por Nº Control o Nº Factura..."
-                value={purchaseSearch}
-                onChange={(e) => setPurchaseSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200/80 rounded-xl text-xs text-slate-800 font-medium focus:ring-2 focus:ring-blue-500 outline-none"
-              />
+            <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+              <button type="button" onClick={openCreatePurchaseWithAi} className="erp-btn-accent">
+                <Sparkles size={15} />
+                <span>Cargar Factura IA (Imagen / PDF)</span>
+              </button>
+              <button type="button" onClick={openCreatePurchase} className="erp-btn-primary">
+                <Plus size={15} />
+                <span>Registrar Manual</span>
+              </button>
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+          <div className="relative max-w-md">
+            <Search size={16} className="absolute left-3.5 top-3 text-[var(--erp-text-muted)]" />
+            <input
+              type="text"
+              placeholder="Buscar por Nº Control o Nº Factura..."
+              value={purchaseSearch}
+              onChange={(e) => setPurchaseSearch(e.target.value)}
+              className="erp-input pl-10 text-xs"
+            />
+          </div>
+
+          <div className="erp-card overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider bg-slate-50/50">
-                    <th className="py-4 px-6">Fecha</th>
-                    <th className="py-4 px-6">Tipo</th>
-                    <th className="py-4 px-6">Nº Control</th>
-                    <th className="py-4 px-6">Nº Factura</th>
-                    <th className="py-4 px-6">Proveedor</th>
-                    <th className="py-4 px-6 text-right">Total $</th>
-                    <th className="py-4 px-6 text-right">Total Bs.</th>
-                    <th className="py-4 px-6 text-right">Ret. IVA</th>
-                    <th className="py-4 px-6 text-right">Ret. ISLR</th>
-                    <th className="py-4 px-6 text-center">Acciones</th>
+                  <tr className="border-b border-[var(--erp-border)] text-[11px] font-bold text-[var(--erp-text-secondary)] bg-[var(--erp-bg-surface-alt)]">
+                    <th className="py-3.5 px-5">Fecha</th>
+                    <th className="py-3.5 px-5">Tipo</th>
+                    <th className="py-3.5 px-5">Nº Control</th>
+                    <th className="py-3.5 px-5">Nº Factura</th>
+                    <th className="py-3.5 px-5">Proveedor</th>
+                    <th className="py-3.5 px-5 text-right">Total $</th>
+                    <th className="py-3.5 px-5 text-right">Total Bs.</th>
+                    <th className="py-3.5 px-5 text-right">Ret. IVA</th>
+                    <th className="py-3.5 px-5 text-right">Ret. ISLR</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-sm">
-                  {filteredPurchases.map((purchase) => {
+                <tbody className="divide-y divide-[var(--erp-border)] text-sm">
+                  {filteredRegistryPurchases.map((purchase) => {
                     const supplier = state.suppliers.find(s => s.id === purchase.supplierId);
-                    const tipoLabels: Record<string, {label: string, color: string}> = {
-                      compra: {label: 'Compra', color: 'bg-blue-100 text-blue-700'},
-                      nota_debito: {label: 'N.Débito', color: 'bg-amber-100 text-amber-700'},
-                      nota_credito: {label: 'N.Crédito', color: 'bg-emerald-100 text-emerald-700'}
+                    const tipoLabels: Record<string, { label: string; cls: string }> = {
+                      compra: { label: 'Compra', cls: 'text-[var(--erp-tomato-600)]' },
+                      nota_debito: { label: 'N. Débito', cls: 'text-[var(--erp-tomato-600)]' },
+                      nota_credito: { label: 'N. Crédito', cls: 'text-[var(--erp-fir-text)]' }
                     };
-                    const tipo = tipoLabels[purchase.type] || {label: purchase.type, color: 'bg-slate-100 text-slate-700'};
+                    const tipo = tipoLabels[purchase.type] || { label: purchase.type, cls: 'text-[var(--erp-text-secondary)]' };
                     return (
-                      <tr key={purchase.id} className="hover:bg-slate-50/80 transition-colors">
-                        <td className="py-4 px-6 font-mono text-xs text-slate-600">
+                      <tr key={purchase.id} className="hover:bg-[var(--erp-bg-hover)]/45 transition-colors">
+                        <td className="py-3.5 px-5 font-mono text-xs text-[var(--erp-text-secondary)]">
                           {new Date(purchase.date).toLocaleDateString('es-VE')}
                         </td>
-                        <td className="py-4 px-6">
-                          <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${tipo.color}`}>
-                            {tipo.label}
-                          </span>
+                        <td className="py-3.5 px-5">
+                          <span className={`text-xs font-bold ${tipo.cls}`}>{tipo.label}</span>
                         </td>
-                        <td className="py-4 px-6 font-mono text-xs text-slate-700">{purchase.controlNumber}</td>
-                        <td className="py-4 px-6 font-mono text-xs text-slate-700">{purchase.invoiceNumber}</td>
-                        <td className="py-4 px-6 text-slate-900 text-sm max-w-xs truncate" title={supplier?.name}>
+                        <td className="py-3.5 px-5 font-mono text-xs text-[var(--erp-text-secondary)]">{purchase.controlNumber}</td>
+                        <td className="py-3.5 px-5 font-mono text-xs text-[var(--erp-text-secondary)]">{purchase.invoiceNumber}</td>
+                        <td className="py-3.5 px-5 text-[var(--erp-text-primary)] font-medium text-sm max-w-xs truncate" title={supplier?.name}>
                           {supplier?.name || 'Proveedor eliminado'}
                         </td>
-                        <td className="py-4 px-6 text-right font-bold text-slate-900 text-sm">
+                        <td className="py-3.5 px-5 text-right font-bold font-mono tabular-nums text-[var(--erp-text-primary)]">
                           {formatMoney(purchase.totalAmountUsd, 'USD')}
                         </td>
-                        <td className="py-4 px-6 text-right font-bold text-emerald-800 text-sm">
+                        <td className="py-3.5 px-5 text-right font-bold font-mono tabular-nums text-[var(--erp-fir-text)]">
                           {formatMoney(purchase.totalAmountBs, 'BS')}
                         </td>
-                        <td className="py-4 px-6 text-right font-bold text-amber-700 text-sm">
+                        <td className="py-3.5 px-5 text-right font-bold font-mono tabular-nums text-[var(--erp-fir-text)]">
                           {formatMoney(purchase.withholdingIva, 'USD')}
                         </td>
-                        <td className="py-4 px-6 text-right font-bold text-rose-700 text-sm">
+                        <td className="py-3.5 px-5 text-right font-bold font-mono tabular-nums text-[var(--erp-tomato-600)]">
                           {formatMoney(purchase.withholdingIslr, 'USD')}
-                        </td>
-                        <td className="py-4 px-6 text-center">
                         </td>
                       </tr>
                     );
@@ -355,11 +391,11 @@ export const Purchases: React.FC = () => {
                 </tbody>
               </table>
             </div>
-            {filteredPurchases.length === 0 && (
-              <div className="p-8 text-center text-slate-400">
-                <FileText size={32} className="mx-auto mb-2 opacity-50" />
+            {filteredRegistryPurchases.length === 0 && (
+              <div className="p-8 text-center text-[var(--erp-text-muted)]">
+                <FileText size={30} className="mx-auto mb-2 opacity-60" />
                 <p className="text-xs">No hay facturas registradas</p>
-                <button onClick={openCreatePurchase} className="mt-2 text-xs text-blue-600 hover:underline">
+                <button type="button" onClick={openCreatePurchase} className="mt-2 text-xs font-bold text-[var(--erp-fir-text)] hover:underline cursor-pointer">
                   Registrar la primera
                 </button>
               </div>
@@ -370,71 +406,70 @@ export const Purchases: React.FC = () => {
 
       {/* TAB: LIBRO DE COMPRAS */}
       {activeTab === 'libro' && (
-        <div className="space-y-6">
+        <div className="space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-bold text-[var(--erp-text-primary)]">
                 Libro de Compras (Fiscal SENIAT)
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-[var(--erp-text-secondary)] mt-0.5">
                 Vista previa del reporte oficial. Filtra por período y genera totales por alícuota.
               </p>
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-3">
               <div className="flex items-center gap-2">
-                <Filter size={16} className="text-slate-400" />
-                <span className="text-xs font-bold text-slate-500">Período:</span>
+                <Filter size={15} className="text-[var(--erp-text-muted)]" />
+                <span className="text-xs font-bold text-[var(--erp-text-secondary)]">Período:</span>
                 <select
                   value={libroMes}
                   onChange={(e) => setLibroMes(parseInt(e.target.value))}
-                  className="bg-white border border-slate-200/80 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 outline-none cursor-pointer"
+                  className="erp-select w-auto text-xs font-bold py-2 cursor-pointer"
                 >
                   {meses.map((m, i) => <option key={i} value={i}>{m}</option>)}
                 </select>
                 <select
                   value={libroAno}
                   onChange={(e) => setLibroAno(parseInt(e.target.value))}
-                  className="bg-white border border-slate-200/80 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 outline-none cursor-pointer"
+                  className="erp-select w-auto text-xs font-bold py-2 cursor-pointer"
                 >
-                  {[2024, 2025, 2026].map(a => <option key={a} value={a}>{a}</option>)}
+                  {[2023, 2024, 2025, 2026, 2027].map(a => <option key={a} value={a}>{a}</option>)}
                 </select>
               </div>
-              <button className="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-all cursor-pointer">
+              <button type="button" onClick={handleExportLibroTxt} className="erp-btn-primary">
                 <Download size={14} />
-                <span>Exportar TXT/XML</span>
+                <span>Exportar TXT</span>
               </button>
             </div>
           </div>
 
-          {/* Summary Cards */}
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-            <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Base General</span>
-              <span className="text-lg font-black text-slate-900 mt-1 block">{formatMoney(libroTotals.baseGeneral, 'USD')}</span>
+            <div className="erp-card p-4">
+              <span className="text-xs font-bold text-[var(--erp-text-secondary)] block">Base General</span>
+              <span className="text-lg font-extrabold font-mono tabular-nums text-[var(--erp-text-primary)] mt-1 block">{formatMoney(libroTotals.baseGeneral, 'USD')}</span>
             </div>
-            <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Base Reducida</span>
-              <span className="text-lg font-black text-slate-900 mt-1 block">{formatMoney(libroTotals.baseReduced, 'USD')}</span>
+            <div className="erp-card p-4">
+              <span className="text-xs font-bold text-[var(--erp-text-secondary)] block">Base Reducida</span>
+              <span className="text-lg font-extrabold font-mono tabular-nums text-[var(--erp-text-primary)] mt-1 block">{formatMoney(libroTotals.baseReduced, 'USD')}</span>
             </div>
-            <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Base Exenta</span>
-              <span className="text-lg font-black text-slate-900 mt-1 block">{formatMoney(libroTotals.baseExempt, 'USD')}</span>
+            <div className="erp-card p-4">
+              <span className="text-xs font-bold text-[var(--erp-text-secondary)] block">Base Exenta</span>
+              <span className="text-lg font-extrabold font-mono tabular-nums text-[var(--erp-text-primary)] mt-1 block">{formatMoney(libroTotals.baseExempt, 'USD')}</span>
             </div>
-            <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs bg-blue-50/50">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total IVA</span>
-              <span className="text-lg font-black text-blue-700 mt-1 block">{formatMoney(libroTotals.totalIva, 'USD')}</span>
+            <div className="erp-card p-4 bg-[var(--erp-fir-100)] border-[var(--erp-fir-border)]">
+              <span className="text-xs font-bold text-[var(--erp-fir-text)] block">Total IVA</span>
+              <span className="text-lg font-extrabold font-mono tabular-nums text-[var(--erp-fir-text)] mt-1 block">{formatMoney(libroTotals.totalIva, 'USD')}</span>
             </div>
-            <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs bg-emerald-50/50">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Ret. IVA (75%)</span>
-              <span className="text-lg font-black text-emerald-700 mt-1 block">{formatMoney(libroTotals.withholdingIva, 'USD')}</span>
+            <div className="erp-card p-4 bg-[var(--erp-tomato-100)] border-[var(--erp-tomato-border)]">
+              <span className="text-xs font-bold text-[var(--erp-tomato-700)] block">Ret. IVA (75%)</span>
+              <span className="text-lg font-extrabold font-mono tabular-nums text-[var(--erp-tomato-600)] mt-1 block">{formatMoney(libroTotals.withholdingIva, 'USD')}</span>
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+          <div className="erp-card overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-100 text-[10px] font-bold text-slate-400 uppercase tracking-wider bg-slate-50/50">
+                  <tr className="border-b border-[var(--erp-border)] text-[11px] font-bold text-[var(--erp-text-secondary)] bg-[var(--erp-bg-surface-alt)]">
                     <th className="py-3 px-4">Fecha</th>
                     <th className="py-3 px-4">Tipo</th>
                     <th className="py-3 px-4">Nº Control</th>
@@ -451,47 +486,47 @@ export const Purchases: React.FC = () => {
                     <th className="py-3 px-4 text-right">Ret. ISLR</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-[11px]">
+                <tbody className="divide-y divide-[var(--erp-border)] text-xs font-mono tabular-nums">
                   {filteredPurchases.map((purchase) => {
                     const supplier = state.suppliers.find(s => s.id === purchase.supplierId);
                     return (
-                      <tr key={purchase.id} className="hover:bg-slate-50/80 font-mono">
-                        <td className="py-3 px-4 text-slate-600">{new Date(purchase.date).toLocaleDateString('es-VE')}</td>
-                        <td className="py-3 px-4 text-slate-600">{purchase.type === 'compra' ? 'FC' : purchase.type === 'nota_debito' ? 'ND' : 'NC'}</td>
-                        <td className="py-3 px-4 text-slate-700">{purchase.controlNumber}</td>
-                        <td className="py-3 px-4 text-slate-700">{purchase.invoiceNumber}</td>
-                        <td className="py-3 px-4 text-slate-700">{supplier?.rif || ''}</td>
-                        <td className="py-3 px-4 text-slate-900 truncate max-w-xs" title={supplier?.name}>{supplier?.name || ''}</td>
-                        <td className="py-3 px-4 text-right text-slate-700">{formatMoney(purchase.baseGeneral, 'USD')}</td>
-                        <td className="py-3 px-4 text-right text-slate-700">{formatMoney(purchase.baseReduced, 'USD')}</td>
-                        <td className="py-3 px-4 text-right text-slate-700">{formatMoney(purchase.baseExempt, 'USD')}</td>
-                        <td className="py-3 px-4 text-right text-blue-700">{formatMoney(purchase.ivaGeneral, 'USD')}</td>
-                        <td className="py-3 px-4 text-right text-emerald-700">{formatMoney(purchase.ivaReduced, 'USD')}</td>
-                        <td className="py-3 px-4 text-right font-bold text-slate-900">{formatMoney(purchase.totalAmountUsd, 'USD')}</td>
-                        <td className="py-3 px-4 text-right text-amber-700">{formatMoney(purchase.withholdingIva, 'USD')}</td>
-                        <td className="py-3 px-4 text-right text-rose-700">{formatMoney(purchase.withholdingIslr, 'USD')}</td>
+                      <tr key={purchase.id} className="hover:bg-[var(--erp-bg-hover)]/45">
+                        <td className="py-3 px-4 text-[var(--erp-text-secondary)]">{new Date(purchase.date).toLocaleDateString('es-VE')}</td>
+                        <td className="py-3 px-4 text-[var(--erp-text-secondary)]">{purchase.type === 'compra' ? 'FC' : purchase.type === 'nota_debito' ? 'ND' : 'NC'}</td>
+                        <td className="py-3 px-4">{purchase.controlNumber}</td>
+                        <td className="py-3 px-4">{purchase.invoiceNumber}</td>
+                        <td className="py-3 px-4">{supplier?.rif || ''}</td>
+                        <td className="py-3 px-4 font-sans font-medium text-[var(--erp-text-primary)] truncate max-w-xs" title={supplier?.name}>{supplier?.name || ''}</td>
+                        <td className="py-3 px-4 text-right">{formatMoney(purchase.baseGeneral, 'USD')}</td>
+                        <td className="py-3 px-4 text-right">{formatMoney(purchase.baseReduced, 'USD')}</td>
+                        <td className="py-3 px-4 text-right">{formatMoney(purchase.baseExempt, 'USD')}</td>
+                        <td className="py-3 px-4 text-right text-[var(--erp-fir-text)]">{formatMoney(purchase.ivaGeneral, 'USD')}</td>
+                        <td className="py-3 px-4 text-right text-[var(--erp-fir-text)]">{formatMoney(purchase.ivaReduced, 'USD')}</td>
+                        <td className="py-3 px-4 text-right font-bold text-[var(--erp-text-primary)]">{formatMoney(purchase.totalAmountUsd, 'USD')}</td>
+                        <td className="py-3 px-4 text-right text-[var(--erp-fir-text)]">{formatMoney(purchase.withholdingIva, 'USD')}</td>
+                        <td className="py-3 px-4 text-right text-[var(--erp-tomato-600)]">{formatMoney(purchase.withholdingIslr, 'USD')}</td>
                       </tr>
                     );
                   })}
                 </tbody>
-                <tfoot className="bg-slate-50/80 border-t-2 border-slate-200 font-bold text-xs">
+                <tfoot className="bg-[var(--erp-bg-surface-alt)] border-t-2 border-[var(--erp-border-strong)] font-bold text-xs font-mono tabular-nums">
                   <tr>
-                    <td className="py-3 px-4 text-right" colSpan={6}>TOTALES PERÍODO:</td>
-                    <td className="py-3 px-4 text-right text-slate-700">{formatMoney(libroTotals.baseGeneral, 'USD')}</td>
-                    <td className="py-3 px-4 text-right text-slate-700">{formatMoney(libroTotals.baseReduced, 'USD')}</td>
-                    <td className="py-3 px-4 text-right text-slate-700">{formatMoney(libroTotals.baseExempt, 'USD')}</td>
-                    <td className="py-3 px-4 text-right text-blue-700">{formatMoney(libroTotals.ivaGeneral, 'USD')}</td>
-                    <td className="py-3 px-4 text-right text-emerald-700">{formatMoney(libroTotals.ivaReduced, 'USD')}</td>
-                    <td className="py-3 px-4 text-right text-slate-900">{formatMoney(libroTotals.totalAmountUsd, 'USD')}</td>
-                    <td className="py-3 px-4 text-right text-amber-700">{formatMoney(libroTotals.withholdingIva, 'USD')}</td>
-                    <td className="py-3 px-4 text-right text-rose-700">{formatMoney(libroTotals.withholdingIslr, 'USD')}</td>
+                    <td className="py-3 px-4 text-right font-sans" colSpan={6}>TOTALES PERÍODO:</td>
+                    <td className="py-3 px-4 text-right">{formatMoney(libroTotals.baseGeneral, 'USD')}</td>
+                    <td className="py-3 px-4 text-right">{formatMoney(libroTotals.baseReduced, 'USD')}</td>
+                    <td className="py-3 px-4 text-right">{formatMoney(libroTotals.baseExempt, 'USD')}</td>
+                    <td className="py-3 px-4 text-right text-[var(--erp-fir-text)]">{formatMoney(libroTotals.ivaGeneral, 'USD')}</td>
+                    <td className="py-3 px-4 text-right text-[var(--erp-fir-text)]">{formatMoney(libroTotals.ivaReduced, 'USD')}</td>
+                    <td className="py-3 px-4 text-right text-[var(--erp-text-primary)]">{formatMoney(libroTotals.totalAmountUsd, 'USD')}</td>
+                    <td className="py-3 px-4 text-right text-[var(--erp-fir-text)]">{formatMoney(libroTotals.withholdingIva, 'USD')}</td>
+                    <td className="py-3 px-4 text-right text-[var(--erp-tomato-600)]">{formatMoney(libroTotals.withholdingIslr, 'USD')}</td>
                   </tr>
                 </tfoot>
               </table>
             </div>
             {filteredPurchases.length === 0 && (
-              <div className="p-8 text-center text-slate-400">
-                <BookOpen size={32} className="mx-auto mb-2 opacity-50" />
+              <div className="p-8 text-center text-[var(--erp-text-muted)]">
+                <BookOpen size={30} className="mx-auto mb-2 opacity-60" />
                 <p className="text-xs">No hay compras registradas en este período</p>
               </div>
             )}
@@ -499,7 +534,6 @@ export const Purchases: React.FC = () => {
         </div>
       )}
 
-      {/* Modals */}
       <SupplierModal
         isOpen={supplierModalOpen}
         onClose={() => setSupplierModalOpen(false)}
@@ -509,9 +543,13 @@ export const Purchases: React.FC = () => {
 
       <PurchaseModal
         isOpen={purchaseModalOpen}
-        onClose={() => setPurchaseModalOpen(false)}
+        onClose={() => {
+          setPurchaseModalOpen(false);
+          setStartWithAiUpload(false);
+        }}
         onSave={handleSavePurchase}
         initialPurchase={editingPurchase}
+        startWithAiUpload={startWithAiUpload}
       />
     </div>
   );

@@ -1,212 +1,224 @@
 @import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));
 
-/* ==================== CLAYMORPHISM (PLASTILINA 3D) ==================== */
-/* Variables de color por tema */
+/* ============================================================================
+   NEXACORE-ERP — PALETA 60-30-10
+   60% Crema Clásica | 30% Verde Abeto | 10% Rojo Tomate
+   ============================================================================ */
 @layer base {
-  /* Tema Claro - Tono cálido dorado/naranja/marrón */
+  :root,
   :root[data-theme="light"] {
-    /* Fondos plastilina */
-    --clay-bg-primary: #FDF6E3;     /* Beige arcilla */
-    --clay-bg-card: #FFF8F0;         /* Blanco cálido */
-    --clay-bg-accent: #FDEFD8;      /* Dorado muy pálido */
-    --clay-bg-hover: #FCEFE3;       /* Tono cálido al hover */
-    --clay-bg-active: #F8F0E5;      /* Marrón suave */
-    --clay-bg-button: #D4A55F;      /* Dorado medio */
-    --clay-bg-success: #E2F0D9;     /* Verde suave */
-    --clay-bg-warning: #F5E6D2;     /* Naranja claro */
-    --clay-bg-error: #FCE8E0;       /* Rojo muy claro */
+    /* 60% Crema Clásica — Lienzo y superficies principales */
+    --erp-bg-canvas: #F7F1E3;
+    --erp-bg-surface: #FFFDF8;
+    --erp-bg-surface-alt: #EFE6D2;
+    --erp-bg-hover: #EAE0C8;
+    --erp-border: #DDD2B8;
+    --erp-border-strong: #C9B996;
 
-    /* Bordes y acentos */
-    --clay-border: #E0D5C0;         /* Marrón claro */
-    --clay-border-accent: #D4A55F;  /* Dorado */
-    --clay-border-success: #A8C08C; /* Verde */
+    /* Textos sobre Crema Clásica */
+    --erp-text-primary: #182920;
+    --erp-text-secondary: #4B594F;
+    --erp-text-muted: #737F75;
 
-    /* Sombras plastilina */
-    --clay-shadow-inner: 0 4px 6px -2px rgba(139, 109, 67, 0.15), 0 2px 4px -1px rgba(139, 109, 67, 0.1);
-    --clay-shadow-outer: 0 10px 25px -5px rgba(139, 109, 67, 0.12);
-    --clay-shadow-lift: 0 4px 10px -2px rgba(139, 109, 67, 0.1), 0 2px 4px -2px rgba(139, 109, 67, 0.08);
-    --clay-shadow-inset: inset 0 2px 4px 0 rgba(139, 109, 67, 0.08);
+    /* 30% Verde Abeto — Estructura, marca, acciones principales */
+    --erp-fir-900: #153628;
+    --erp-fir-800: #1B4332;
+    --erp-fir-700: #235741;
+    --erp-fir-100: #E3EFE8;
+    --erp-fir-border: #A7C7B5;
+    --erp-fir-text: #1B4332;
+    --erp-fir-on-dark: #F7F1E3;
 
-    /* Textos */
-    --clay-text-primary: #4A3F35;   /* Marrón oscuro */
-    --clay-text-secondary: #7A6E5B; /* Gris marrón */
-    --clay-text-accent: #8B6D43;     /* Dorado oscuro */
-    --clay-text-success: #2D5D3E;     /* Verde bosque */
-    --clay-text-warning: #8B5E3C;    /* Marrón naranja */
-    --clay-text-muted: #A89F91;     /* Gris claro marrón */
+    /* 10% Rojo Tomate — Acentos, indicadores activos, egresos y alertas */
+    --erp-tomato-600: #D94426;
+    --erp-tomato-500: #E35336;
+    --erp-tomato-700: #B8341B;
+    --erp-tomato-100: #FDEBE7;
+    --erp-tomato-border: #F3BEB3;
+
+    /* Sombras sutiles */
+    --erp-shadow-sm: 0 1px 2px rgba(24, 41, 32, 0.05);
+    --erp-shadow-md: 0 6px 18px -4px rgba(24, 41, 32, 0.08);
   }
 
-  /* Tema Oscuro - Profundo con acentos cálidos dorados */
-  :root[data-theme="dark"] {
-    /* Fondos plastilina oscuro */
-    --clay-bg-primary: #1E1A15;     /* Marrón muy oscuro */
-    --clay-bg-card: #2D251B;        /* Marrón café oscuro */
-    --clay-bg-accent: #3D352A;      /* Dorado oscuro */
-    --clay-bg-hover: #3A3126;       /* Gris marrón oscuro */
-    --clay-bg-active: #292118;      /* Marrón café */
-    --clay-bg-button: #B8860B;      /* Dorado metálico */
-    --clay-bg-success: #2A4A32;     /* Verde oscuro */
-    --clay-bg-warning: #3A2E22;     /* Marrón naranja oscuro */
-    --clay-bg-error: #352420;       /* Rojo oscuro */
+  :root[data-theme="dark"],
+  :root.dark {
+    /* Modo Oscuro adaptado: Verde Abeto nocturno + Crema Clásica + Rojo Tomate */
+    --erp-bg-canvas: #0D1C15;
+    --erp-bg-surface: #142920;
+    --erp-bg-surface-alt: #1A3529;
+    --erp-bg-hover: #214234;
+    --erp-border: #264A3B;
+    --erp-border-strong: #325E4C;
 
-    /* Bordes y acentos */
-    --clay-border: #40382F;         /* Marrón claro oscuro */
-    --clay-border-accent: #D4A55F;  /* Dorado (contraste) */
-    --clay-border-success: #8DB98C; /* Verde claro */
+    /* Textos en Crema Clásica sobre oscuro */
+    --erp-text-primary: #F7F1E3;
+    --erp-text-secondary: #CEC7B6;
+    --erp-text-muted: #93A69B;
 
-    /* Sombras plastilina en modo oscuro */
-    --clay-shadow-inner: 0 4px 6px -2px rgba(0, 0, 0, 0.45), 0 2px 4px -1px rgba(0, 0, 0, 0.35);
-    --clay-shadow-outer: 0 10px 25px -5px rgba(0, 0, 0, 0.52);
-    --clay-shadow-lift: 0 4px 10px -2px rgba(0, 0, 0, 0.45), 0 2px 4px -2px rgba(0, 0, 0, 0.32);
-    --clay-shadow-inset: inset 0 2px 4px 0 rgba(0, 0, 0, 0.35);
+    /* 30% Verde Abeto estructural en modo oscuro */
+    --erp-fir-900: #09140F;
+    --erp-fir-800: #255E45;
+    --erp-fir-700: #2E7355;
+    --erp-fir-100: #18382A;
+    --erp-fir-border: #2D664D;
+    --erp-fir-text: #85D4AD;
+    --erp-fir-on-dark: #F7F1E3;
 
-    /* Textos */
-    --clay-text-primary: #F5F0E8;   /* Blanco cálido */
-    --clay-text-secondary: #C8BDB0; /* Gris beige */
-    --clay-text-accent: #E8C08C;    /* Dorado claro */
-    --clay-text-success: #7CB680;   /* Verde claro */
-    --clay-text-warning: #E0B08C;   /* Naranja claro */
-    --clay-text-muted: #8C8273;     /* Gris medio */
+    /* 10% Rojo Tomate en modo oscuro */
+    --erp-tomato-600: #E85D40;
+    --erp-tomato-500: #EF6F54;
+    --erp-tomato-700: #F38A74;
+    --erp-tomato-100: #3A1B15;
+    --erp-tomato-border: #6D3125;
+
+    --erp-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+    --erp-shadow-md: 0 10px 24px -6px rgba(0, 0, 0, 0.45);
   }
 
-  /* Aplicar tema por defecto si no hay preference */
-  @media (prefers-color-scheme: dark) {
-    html:not([data-theme="light"]) {
-      --clay-bg-primary: #1E1A15;
-      --clay-bg-card: #2D251B;
-      --clay-bg-accent: #3D352A;
-      --clay-bg-hover: #3A3126;
-      --clay-bg-active: #292118;
-      --clay-bg-button: #B8860B;
-      --clay-bg-success: #2A4A32;
-      --clay-bg-warning: #3A2E22;
-      --clay-bg-error: #352420;
-      --clay-border: #40382F;
-      --clay-border-accent: #D4A55F;
-      --clay-border-success: #8DB98C;
-      --clay-shadow-inner: 0 4px 6px -2px rgba(0, 0, 0, 0.45), 0 2px 4px -1px rgba(0, 0, 0, 0.35);
-      --clay-shadow-outer: 0 10px 25px -5px rgba(0, 0, 0, 0.52);
-      --clay-shadow-lift: 0 4px 10px -2px rgba(0, 0, 0, 0.45), 0 2px 4px -2px rgba(0, 0, 0, 0.32);
-      --clay-shadow-inset: inset 0 2px 4px 0 rgba(0, 0, 0, 0.35);
-      --clay-text-primary: #F5F0E8;
-      --clay-text-secondary: #C8BDB0;
-      --clay-text-accent: #E8C08C;
-      --clay-text-success: #7CB680;
-      --clay-text-warning: #E0B08C;
-      --clay-text-muted: #8C8273;
-    }
-  }
-}
-
-/* ==================== ESTILOS BASE CLAYMORPHISM ==================== */
-@layer base {
   body {
-    @apply bg-slate-50 text-slate-800 antialiased min-h-screen;
-    background-color: var(--clay-bg-primary);
-    color: var(--clay-text-primary);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--erp-bg-canvas);
+    color: var(--erp-text-primary);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
   }
 
-  /* Componente general clay */
-  .clay-card {
-    @apply bg-white rounded-[2rem] border p-6;
-    background: linear-gradient(180deg, var(--clay-bg-card) 0%, var(--clay-bg-hover) 100%);
-    border: 1px solid var(--clay-border);
-    box-shadow: var(--clay-shadow-inner), var(--clay-shadow-outer);
-    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  .font-mono,
+  .tabular-nums {
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  .erp-card {
+    background-color: var(--erp-bg-surface);
+    border: 1px solid var(--erp-border);
+    border-radius: 1rem;
+    box-shadow: var(--erp-shadow-sm);
+    color: var(--erp-text-primary);
   }
 
-  .clay-card-hover:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--clay-shadow-lift), var(--clay-shadow-outer);
-    border-color: var(--clay-border-accent);
+  .erp-surface-alt {
+    background-color: var(--erp-bg-surface-alt);
+    border: 1px solid var(--erp-border);
+    border-radius: 0.75rem;
   }
 
-  .clay-button {
-    @apply px-5 py-2.5 rounded-full font-bold text-sm transition-all duration-300;
-    background: linear-gradient(180deg, var(--clay-bg-button) 0%, var(--clay-bg-hover) 100%);
-    border: 1px solid var(--clay-border-accent);
-    box-shadow: var(--clay-shadow-inner), var(--clay-shadow-outer);
-    cursor: pointer;
+  .erp-input,
+  .erp-select {
+    width: 100%;
+    background-color: var(--erp-bg-surface);
+    border: 1px solid var(--erp-border-strong);
+    color: var(--erp-text-primary);
+    border-radius: 0.75rem;
+    padding: 0.625rem 0.875rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
 
-  .clay-button:hover {
-    transform: translateY(-1px);
-    box-shadow: var(--clay-shadow-lift), var(--clay-shadow-outer);
+  .erp-input::placeholder {
+    color: var(--erp-text-muted);
   }
 
-  .clay-input, .clay-select {
-    @apply rounded-full px-4 py-2.5 border bg-white text-sm font-medium transition-all duration-300;
-    background: var(--clay-bg-card);
-    border: 1px solid var(--clay-border);
-    box-shadow: var(--clay-shadow-inner);
-  }
-
-  .clay-input:focus, .clay-select:focus {
+  .erp-input:focus,
+  .erp-select:focus {
     outline: none;
-    border-color: var(--clay-border-accent);
-    box-shadow: var(--clay-shadow-lift), 0 0 0 3px rgba(212, 165, 95, 0.2);
+    border-color: var(--erp-fir-800);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--erp-fir-800) 20%, transparent);
   }
 
-  .clay-modal {
-    @apply bg-white rounded-[2.5rem] border;
-    background: var(--clay-bg-card);
-    border: 1px solid var(--clay-border);
-    box-shadow: var(--clay-shadow-outer), var(--clay-shadow-inset);
+  .erp-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background-color: var(--erp-fir-800);
+    color: var(--erp-fir-on-dark);
+    border: 1px solid transparent;
+    border-radius: 0.75rem;
+    padding: 0.625rem 1.125rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, transform 0.15s ease;
   }
 
-  .clay-badge {
-    @apply px-3 py-1 rounded-full text-xs font-bold;
-    background: var(--clay-bg-accent);
-    border: 1px solid var(--clay-border-accent);
-    box-shadow: var(--clay-shadow-inset);
+  .erp-btn-primary:hover:not(:disabled) {
+    background-color: var(--erp-fir-700);
+  }
+
+  .erp-btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .erp-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background-color: var(--erp-bg-surface);
+    color: var(--erp-text-primary);
+    border: 1px solid var(--erp-border-strong);
+    border-radius: 0.75rem;
+    padding: 0.625rem 1.125rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .erp-btn-secondary:hover:not(:disabled) {
+    background-color: var(--erp-bg-hover);
+  }
+
+  .erp-btn-accent {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background-color: var(--erp-tomato-600);
+    color: #FFFDF8;
+    border: 1px solid transparent;
+    border-radius: 0.75rem;
+    padding: 0.625rem 1.125rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease;
+  }
+
+  .erp-btn-accent:hover:not(:disabled) {
+    background-color: var(--erp-tomato-700);
+  }
+
+  .erp-modal {
+    background-color: var(--erp-bg-surface);
+    border: 1px solid var(--erp-border);
+    border-radius: 1.25rem;
+    box-shadow: var(--erp-shadow-md);
+    color: var(--erp-text-primary);
+  }
+
+  .erp-modal-header {
+    background-color: var(--erp-fir-900);
+    color: var(--erp-fir-on-dark);
+    border-bottom: 1px solid var(--erp-border);
   }
 }
 
-/* ==================== TEMA DINAMICO ==================== */
-@media (prefers-color-scheme: dark) {
-  body:not([data-theme="light"]) {
-    background-color: var(--clay-bg-primary);
-  }
-
-  body:not([data-theme="light"]) .clay-card,
-  body:not([data-theme="light"]) .clay-button,
-  body:not([data-theme="light"]) .clay-input,
-  body:not([data-theme="light"]) .clay-select {
-    background: var(--clay-bg-card);
-    border-color: var(--clay-border);
-    box-shadow: var(--clay-shadow-inner), var(--clay-shadow-outer);
-  }
-}
-
-/* ==================== COLORS ==================== */
-@layer utilities {
-  /* Gold & Amber palette */
-  .text-clay-gold { color: #D4A55F; }
-  .text-clay-amber { color: #F5A623; }
-  .border-clay-gold { border-color: #D4A55F; }
-  .bg-clay-gold { background-color: #D4A55F; }
-  .bg-clay-amber { background-color: #F5A623; }
-
-  /* Brown palette */
-  .text-clay-brown { color: #8B6D43; }
-  .text-clay-mocha { color: #5D4037; }
-  .bg-clay-brown { background-color: #8B6D43; }
-  .bg-clay-mocha { background-color: #5D4037; }
-
-  /* Rounded containers */
-  .clay-rounded {
-    border-radius: 2rem !important;
-  }
-
-  .clay-rounded-sm {
-    border-radius: 1.5rem !important;
-  }
-
-  .clay-rounded-md {
-    border-radius: 1rem !important;
-  }
-
-  .clay-rounded-full {
-    border-radius: 9999px !important;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

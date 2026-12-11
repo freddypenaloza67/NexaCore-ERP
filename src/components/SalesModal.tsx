@@ -26,7 +26,6 @@ export const SalesModal: React.FC<SalesModalProps> = ({
   const [items, setItems] = useState<SalesItem[]>([]);
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
 
-  // Temporary item form state
   const [itemDesc, setItemDesc] = useState('');
   const [itemQty, setItemQty] = useState('');
   const [itemPriceUsd, setItemPriceUsd] = useState('');
@@ -54,7 +53,6 @@ export const SalesModal: React.FC<SalesModalProps> = ({
 
   if (!isOpen) return null;
 
-  // Calculations
   const calculateTotals = () => {
     const taxRates = state.taxRates;
     let baseGeneral = 0, baseReduced = 0, baseExempt = 0;
@@ -77,7 +75,6 @@ export const SalesModal: React.FC<SalesModalProps> = ({
     const totalAmountUsd = baseGeneral + baseReduced + baseExempt + totalIva;
     const totalAmountBs = totalAmountUsd * state.exchangeRate.rate;
 
-    // Retenciones que COBRAMOS al cliente
     const client = state.clients.find(c => c.id === clientId);
     const withholdingIvaRate = client?.withholdingIvaRate ?? 75;
     const withholdingIslrRate = client?.withholdingIslrRate ?? 0;
@@ -94,15 +91,19 @@ export const SalesModal: React.FC<SalesModalProps> = ({
 
   const totals = calculateTotals();
 
-  const handleAddItem = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!itemDesc.trim() || !itemQty || !itemPriceUsd) return;
+  const handleAddItem = () => {
+    const qty = parseFloat(itemQty);
+    const price = parseFloat(itemPriceUsd);
+    if (!itemDesc.trim() || isNaN(qty) || qty <= 0 || isNaN(price) || price < 0) {
+      setSaveFeedback('Complete descripción, cantidad y precio válidos para agregar el ítem');
+      return;
+    }
 
     const newItem: SalesItem = {
       id: `item-${Date.now()}`,
       description: itemDesc.trim(),
-      quantity: parseFloat(itemQty),
-      unitPriceUsd: parseFloat(itemPriceUsd),
+      quantity: qty,
+      unitPriceUsd: price,
       ivaRate: itemIvaRate
     };
     setItems([...items, newItem]);
@@ -110,6 +111,7 @@ export const SalesModal: React.FC<SalesModalProps> = ({
     setItemQty('');
     setItemPriceUsd('');
     setItemIvaRate('general');
+    setSaveFeedback(null);
   };
 
   const handleRemoveItem = (itemId: string) => {
@@ -142,34 +144,34 @@ export const SalesModal: React.FC<SalesModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-4xl overflow-hidden border border-slate-100 animate-in fade-in zoom-in duration-200 max-h-[90vh] flex flex-col">
-        <div className="bg-slate-900 text-white px-6 py-4 flex items-center justify-between sticky top-0 z-10">
+    <div className="fixed inset-0 bg-black/45 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
+      <div className="erp-modal w-full max-w-4xl overflow-hidden max-h-[90vh] flex flex-col">
+        <div className="erp-modal-header px-6 py-4 flex items-center justify-between sticky top-0 z-10">
           <div className="flex items-center gap-2.5">
-            <FileText size={20} className="text-emerald-400" />
+            <FileText size={20} className="text-[var(--erp-tomato-500)]" />
             <h2 className="font-bold text-base">
               {initialSale ? 'Editar Factura de Venta' : 'Registrar Factura de Venta'}
             </h2>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors"
+            className="text-white/75 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
           >
             <X size={20} />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-6 overflow-y-auto flex-1">
-          {/* Header Info */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 bg-slate-50/80 p-4 rounded-xl border border-slate-100">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 erp-surface-alt p-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-[var(--erp-text-secondary)] mb-1.5">
                 Cliente *
               </label>
               <select
                 value={clientId}
                 onChange={(e) => setClientId(e.target.value)}
-                className="w-full border border-slate-200 rounded-xl px-4 py-3 text-slate-900 text-sm focus:ring-2 focus:ring-emerald-500 outline-none bg-white cursor-pointer"
+                className="erp-select text-sm cursor-pointer"
               >
                 <option value="">Seleccionar cliente...</option>
                 {state.clients.map(c => (
@@ -180,7 +182,7 @@ export const SalesModal: React.FC<SalesModalProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-[var(--erp-text-secondary)] mb-1.5">
                 Fecha *
               </label>
               <input
@@ -188,11 +190,11 @@ export const SalesModal: React.FC<SalesModalProps> = ({
                 required
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full border border-slate-200 rounded-xl px-4 py-3 text-slate-900 font-bold text-sm focus:ring-2 focus:ring-emerald-500 outline-none bg-white"
+                className="erp-input font-mono font-bold text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-[var(--erp-text-secondary)] mb-1.5">
                 Nº Control SENIAT *
               </label>
               <input
@@ -200,12 +202,12 @@ export const SalesModal: React.FC<SalesModalProps> = ({
                 required
                 value={controlNumber}
                 onChange={(e) => setControlNumber(e.target.value)}
-                className="w-full border border-slate-200 rounded-xl px-4 py-3 text-slate-900 font-bold text-sm focus:ring-2 focus:ring-emerald-500 outline-none bg-white"
+                className="erp-input font-mono font-bold text-sm"
                 placeholder="000-00000001"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-[var(--erp-text-secondary)] mb-1.5">
                 Nº Factura *
               </label>
               <input
@@ -213,25 +215,24 @@ export const SalesModal: React.FC<SalesModalProps> = ({
                 required
                 value={invoiceNumber}
                 onChange={(e) => setInvoiceNumber(e.target.value)}
-                className="w-full border border-slate-200 rounded-xl px-4 py-3 text-slate-900 font-bold text-sm focus:ring-2 focus:ring-emerald-500 outline-none bg-white"
+                className="erp-input font-mono font-bold text-sm"
                 placeholder="001-00001234"
               />
             </div>
           </div>
 
-          {/* Type Selector */}
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">Tipo de Documento:</span>
-            <div className="inline-flex p-1 bg-slate-200/60 rounded-xl">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-xs font-bold text-[var(--erp-text-secondary)]">Tipo de Documento:</span>
+            <div className="inline-flex p-1 bg-[var(--erp-bg-surface-alt)] border border-[var(--erp-border)] rounded-xl">
               {(['venta', 'nota_debito', 'nota_credito'] as const).map(t => (
                 <button
                   key={t}
                   type="button"
                   onClick={() => setType(t)}
-                  className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+                  className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                     type === t
-                      ? 'bg-white text-emerald-700 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-[var(--erp-fir-800)] text-[var(--erp-fir-on-dark)]'
+                      : 'text-[var(--erp-text-secondary)] hover:text-[var(--erp-text-primary)]'
                   }`}
                 >
                   {t === 'venta' ? 'Factura Venta' : t === 'nota_debito' ? 'Nota Débito' : 'Nota Crédito'}
@@ -241,58 +242,54 @@ export const SalesModal: React.FC<SalesModalProps> = ({
           </div>
 
           {/* Items Section */}
-          <div className="border border-slate-200/80 rounded-xl overflow-hidden">
-            {/* Add Item Form */}
-            <div className="p-4 bg-slate-50/80 border-b border-slate-100">
-              <div className="flex items-center gap-2 text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">
-                <Calculator size={14} className="text-emerald-600" />
+          <div className="border border-[var(--erp-border)] rounded-xl overflow-hidden">
+            <div className="p-4 bg-[var(--erp-bg-surface-alt)] border-b border-[var(--erp-border)]">
+              <div className="flex items-center gap-2 text-xs font-bold text-[var(--erp-fir-text)] mb-3">
+                <Calculator size={14} />
                 <span>Agregar Ítem / Concepto</span>
               </div>
-              <form onSubmit={handleAddItem} className="grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
+              <div className="grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
                 <div className="md:col-span-2">
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">Descripción *</label>
+                  <label className="block text-xs font-bold text-[var(--erp-text-secondary)] mb-1">Descripción *</label>
                   <input
                     type="text"
-                    required
                     value={itemDesc}
                     onChange={(e) => setItemDesc(e.target.value)}
-                    className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-slate-900 text-sm focus:ring-2 focus:ring-emerald-500 outline-none bg-white"
+                    className="erp-input text-sm"
                     placeholder="Ej: Venta mercancía / Servicio profesional"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">Cant. *</label>
+                  <label className="block text-xs font-bold text-[var(--erp-text-secondary)] mb-1">Cant. *</label>
                   <input
                     type="number"
                     step="0.01"
-                    required
                     value={itemQty}
                     onChange={(e) => setItemQty(e.target.value)}
-                    className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-slate-900 font-bold text-sm focus:ring-2 focus:ring-emerald-500 outline-none bg-white text-right"
+                    className="erp-input font-mono font-bold text-sm text-right"
                     placeholder="1.00"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">Precio $ *</label>
+                  <label className="block text-xs font-bold text-[var(--erp-text-secondary)] mb-1">Precio $ *</label>
                   <div className="relative">
-                    <span className="absolute left-3 top-2.5 text-slate-400 font-bold text-xs">$</span>
+                    <span className="absolute left-3 top-2.5 text-[var(--erp-text-muted)] font-bold text-xs">$</span>
                     <input
                       type="number"
                       step="0.01"
-                      required
                       value={itemPriceUsd}
                       onChange={(e) => setItemPriceUsd(e.target.value)}
-                      className="w-full pl-8 pr-4 py-2.5 border border-slate-200 rounded-xl text-slate-900 font-bold text-sm focus:ring-2 focus:ring-emerald-500 outline-none bg-white text-right"
+                      className="erp-input pl-8 font-mono font-bold text-sm text-right"
                       placeholder="0.00"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">IVA *</label>
+                  <label className="block text-xs font-bold text-[var(--erp-text-secondary)] mb-1">IVA *</label>
                   <select
                     value={itemIvaRate}
                     onChange={(e) => setItemIvaRate(e.target.value as 'general' | 'reduced' | 'exempt')}
-                    className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-slate-900 font-bold text-sm focus:ring-2 focus:ring-emerald-500 outline-none bg-white cursor-pointer"
+                    className="erp-select font-bold text-sm cursor-pointer"
                   >
                     <option value="general">General (16%)</option>
                     <option value="reduced">Reducida (8%)</option>
@@ -301,27 +298,27 @@ export const SalesModal: React.FC<SalesModalProps> = ({
                 </div>
                 <div>
                   <button
-                    type="submit"
-                    className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all"
+                    type="button"
+                    onClick={handleAddItem}
+                    className="erp-btn-primary w-full py-2.5"
                   >
                     <Plus size={14} />
                     <span>Agregar</span>
                   </button>
                 </div>
-              </form>
+              </div>
             </div>
 
-            {/* Items List */}
-            <div className="max-h-64 overflow-y-auto">
+            <div className="max-h-64 overflow-y-auto bg-[var(--erp-bg-surface)]">
               {items.length === 0 ? (
-                <div className="p-8 text-center text-slate-400">
-                  <FileText size={32} className="mx-auto mb-2 opacity-50" />
+                <div className="p-8 text-center text-[var(--erp-text-muted)]">
+                  <FileText size={30} className="mx-auto mb-2 opacity-60" />
                   <p className="text-xs">No hay ítems agregados</p>
                 </div>
               ) : (
                 <table className="w-full text-left border-collapse">
-                  <thead className="bg-slate-50/80 border-b border-slate-100 sticky top-0 z-10">
-                    <tr className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                  <thead className="bg-[var(--erp-bg-surface-alt)] border-b border-[var(--erp-border)] sticky top-0 z-10">
+                    <tr className="text-[11px] font-bold text-[var(--erp-text-secondary)]">
                       <th className="py-2.5 px-4">Descripción</th>
                       <th className="py-2.5 px-4 text-right">Cant.</th>
                       <th className="py-2.5 px-4 text-right">Precio $</th>
@@ -330,25 +327,30 @@ export const SalesModal: React.FC<SalesModalProps> = ({
                       <th className="py-2.5 px-4 text-center">Acc.</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 text-sm">
+                  <tbody className="divide-y divide-[var(--erp-border)] text-sm">
                     {items.map((item) => {
                       const lineTotal = item.quantity * item.unitPriceUsd;
                       const ivaLabel = item.ivaRate === 'general' ? '16%' : item.ivaRate === 'reduced' ? '8%' : 'Exento';
-                      const ivaColor = item.ivaRate === 'general' ? 'text-blue-600' : item.ivaRate === 'reduced' ? 'text-emerald-600' : 'text-slate-500';
+                      const ivaColor =
+                        item.ivaRate === 'general'
+                          ? 'text-[var(--erp-fir-text)]'
+                          : item.ivaRate === 'reduced'
+                          ? 'text-[var(--erp-text-secondary)]'
+                          : 'text-[var(--erp-text-muted)]';
                       return (
-                        <tr key={item.id} className="hover:bg-slate-50/80">
-                          <td className="py-3 px-4 font-medium text-slate-900 text-sm">{item.description}</td>
-                          <td className="py-3 px-4 text-right text-slate-600 font-mono text-xs">{item.quantity}</td>
-                          <td className="py-3 px-4 text-right text-slate-600 font-mono text-xs">${item.unitPriceUsd.toFixed(2)}</td>
+                        <tr key={item.id} className="hover:bg-[var(--erp-bg-hover)]/40">
+                          <td className="py-3 px-4 font-medium text-[var(--erp-text-primary)]">{item.description}</td>
+                          <td className="py-3 px-4 text-right text-[var(--erp-text-secondary)] font-mono tabular-nums text-xs">{item.quantity}</td>
+                          <td className="py-3 px-4 text-right text-[var(--erp-text-secondary)] font-mono tabular-nums text-xs">${item.unitPriceUsd.toFixed(2)}</td>
                           <td className="py-3 px-4">
-                            <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${ivaColor} bg-transparent`}>{ivaLabel}</span>
+                            <span className={`text-xs font-bold ${ivaColor}`}>{ivaLabel}</span>
                           </td>
-                          <td className="py-3 px-4 text-right font-bold text-slate-900 text-sm">${lineTotal.toFixed(2)}</td>
+                          <td className="py-3 px-4 text-right font-bold font-mono tabular-nums text-[var(--erp-text-primary)]">${lineTotal.toFixed(2)}</td>
                           <td className="py-3 px-4 text-center">
                             <button
                               type="button"
                               onClick={() => handleRemoveItem(item.id)}
-                              className="p-1.5 hover:bg-rose-50 text-slate-400 hover:text-rose-600 rounded-lg transition-colors"
+                              className="p-1.5 hover:bg-[var(--erp-tomato-100)] text-[var(--erp-text-muted)] hover:text-[var(--erp-tomato-600)] rounded-lg transition-colors cursor-pointer"
                               title="Eliminar ítem"
                             >
                               <Trash2 size={14} />
@@ -364,70 +366,63 @@ export const SalesModal: React.FC<SalesModalProps> = ({
           </div>
 
           {/* Totals Summary */}
-          <div className="bg-slate-50/80 rounded-xl p-4 border border-slate-100 space-y-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-slate-700 uppercase tracking-wider">
-              <Calculator size={14} className="text-emerald-600" />
+          <div className="erp-surface-alt p-4 space-y-3">
+            <div className="flex items-center gap-2 text-xs font-bold text-[var(--erp-fir-text)]">
+              <Calculator size={14} />
               <span>Totales Calculados (Base Imponible en USD)</span>
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-              <div className="bg-white p-3 rounded-lg border border-slate-100">
-                <span className="text-slate-500 block">Base General</span>
-                <span className="font-bold text-slate-900">{formatMoney(totals.baseGeneral, 'USD')}</span>
+              <div className="bg-[var(--erp-bg-surface)] p-3 rounded-lg border border-[var(--erp-border)]">
+                <span className="text-[var(--erp-text-muted)] block">Base General</span>
+                <span className="font-bold font-mono tabular-nums text-[var(--erp-text-primary)]">{formatMoney(totals.baseGeneral, 'USD')}</span>
               </div>
-              <div className="bg-white p-3 rounded-lg border border-slate-100">
-                <span className="text-slate-500 block">Base Reducida</span>
-                <span className="font-bold text-slate-900">{formatMoney(totals.baseReduced, 'USD')}</span>
+              <div className="bg-[var(--erp-bg-surface)] p-3 rounded-lg border border-[var(--erp-border)]">
+                <span className="text-[var(--erp-text-muted)] block">Base Reducida</span>
+                <span className="font-bold font-mono tabular-nums text-[var(--erp-text-primary)]">{formatMoney(totals.baseReduced, 'USD')}</span>
               </div>
-              <div className="bg-white p-3 rounded-lg border border-slate-100">
-                <span className="text-slate-500 block">Base Exenta</span>
-                <span className="font-bold text-slate-900">{formatMoney(totals.baseExempt, 'USD')}</span>
+              <div className="bg-[var(--erp-bg-surface)] p-3 rounded-lg border border-[var(--erp-border)]">
+                <span className="text-[var(--erp-text-muted)] block">Base Exenta</span>
+                <span className="font-bold font-mono tabular-nums text-[var(--erp-text-primary)]">{formatMoney(totals.baseExempt, 'USD')}</span>
               </div>
-              <div className="bg-white p-3 rounded-lg border border-slate-100">
-                <span className="text-slate-500 block">Total IVA</span>
-                <span className="font-bold text-blue-700">{formatMoney(totals.totalIva, 'USD')}</span>
+              <div className="bg-[var(--erp-bg-surface)] p-3 rounded-lg border border-[var(--erp-border)]">
+                <span className="text-[var(--erp-text-muted)] block">Total IVA</span>
+                <span className="font-bold font-mono tabular-nums text-[var(--erp-fir-text)]">{formatMoney(totals.totalIva, 'USD')}</span>
               </div>
             </div>
 
-            <div className="pt-2 border-t border-slate-100 grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-              <div className="bg-white p-3 rounded-lg border border-slate-100">
-                <span className="text-slate-500 block">Total USD</span>
-                <span className="font-bold text-slate-900 text-lg">{formatMoney(totals.totalAmountUsd, 'USD')}</span>
+            <div className="pt-2 border-t border-[var(--erp-border)] grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+              <div className="bg-[var(--erp-bg-surface)] p-3 rounded-lg border border-[var(--erp-border)]">
+                <span className="text-[var(--erp-text-muted)] block">Total USD</span>
+                <span className="font-bold font-mono tabular-nums text-[var(--erp-text-primary)] text-base">{formatMoney(totals.totalAmountUsd, 'USD')}</span>
               </div>
-              <div className="bg-white p-3 rounded-lg border border-slate-100">
-                <span className="text-slate-500 block">Total Bs.</span>
-                <span className="font-bold text-emerald-800 text-lg">{formatMoney(totals.totalAmountBs, 'BS')}</span>
+              <div className="bg-[var(--erp-bg-surface)] p-3 rounded-lg border border-[var(--erp-border)]">
+                <span className="text-[var(--erp-text-muted)] block">Total Bs.</span>
+                <span className="font-bold font-mono tabular-nums text-[var(--erp-fir-text)] text-base">{formatMoney(totals.totalAmountBs, 'BS')}</span>
               </div>
-              <div className="bg-white p-3 rounded-lg border border-slate-100">
-                <span className="text-slate-500 block">Ret. IVA (75%)</span>
-                <span className="font-bold text-amber-700">{formatMoney(totals.withholdingIva, 'USD')}</span>
+              <div className="bg-[var(--erp-bg-surface)] p-3 rounded-lg border border-[var(--erp-border)]">
+                <span className="text-[var(--erp-text-muted)] block">Ret. IVA (75%)</span>
+                <span className="font-bold font-mono tabular-nums text-[var(--erp-fir-text)]">{formatMoney(totals.withholdingIva, 'USD')}</span>
               </div>
-              <div className="bg-white p-3 rounded-lg border border-slate-100">
-                <span className="text-slate-500 block">Ret. ISLR</span>
-                <span className="font-bold text-rose-700">{formatMoney(totals.withholdingIslr, 'USD')}</span>
+              <div className="bg-[var(--erp-bg-surface)] p-3 rounded-lg border border-[var(--erp-border)]">
+                <span className="text-[var(--erp-text-muted)] block">Ret. ISLR</span>
+                <span className="font-bold font-mono tabular-nums text-[var(--erp-tomato-600)]">{formatMoney(totals.withholdingIslr, 'USD')}</span>
               </div>
             </div>
           </div>
 
           {saveFeedback && (
-            <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-xs font-semibold flex items-center gap-2">
+            <div className="p-3 bg-[var(--erp-tomato-100)] border border-[var(--erp-tomato-border)] text-[var(--erp-tomato-700)] rounded-xl text-xs font-semibold flex items-center gap-2">
               <AlertCircle size={14} />
               <span>{saveFeedback}</span>
             </div>
           )}
 
-          <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-100 sticky bottom-0 bg-white/95 backdrop-blur-sm pb-4 mt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 border border-slate-200 text-slate-600 text-xs font-bold rounded-xl hover:bg-slate-50 transition-colors"
-            >
+          <div className="pt-4 flex items-center justify-end gap-3 border-t border-[var(--erp-border)]">
+            <button type="button" onClick={onClose} className="erp-btn-secondary">
               Cancelar
             </button>
-            <button
-              type="submit"
-              className="px-6 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-md shadow-emerald-600/20 transition-all"
-            >
+            <button type="submit" className="erp-btn-primary">
               {initialSale ? 'Actualizar Factura' : 'Registrar Factura de Venta'}
             </button>
           </div>

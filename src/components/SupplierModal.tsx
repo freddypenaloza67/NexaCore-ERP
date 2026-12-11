@@ -67,8 +67,8 @@ export const SupplierModal: React.FC<SupplierModalProps> = ({
         address: address.trim(),
         phone: phone.trim(),
         email: email.trim(),
-        withholdingIvaRate: withholdingIvaRate,
-        withholdingIslrRate: withholdingIslrRate
+        withholdingIvaRate,
+        withholdingIslrRate
       });
     } else {
       onSave({
@@ -77,8 +77,8 @@ export const SupplierModal: React.FC<SupplierModalProps> = ({
         address: address.trim(),
         phone: phone.trim(),
         email: email.trim(),
-        withholdingIvaRate: withholdingIvaRate,
-        withholdingIslrRate: withholdingIslrRate
+        withholdingIvaRate,
+        withholdingIslrRate
       });
     }
 
@@ -86,27 +86,27 @@ export const SupplierModal: React.FC<SupplierModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/30 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
-      <div className="clay-card clay-rounded clay-hover:hover:shadow-lift transition-all duration-300 w-full max-w-lg max-h-[90vh] flex flex-col overflow-y-auto">
-        {/* Header - Clay modal style */}
-        <div className="border-b border-clay-border bg-clay-bg-accent px-6 py-4 flex items-center justify-between rounded-t-[2.5rem]">
+    <div className="fixed inset-0 bg-black/45 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+      <div className="erp-modal w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+        <div className="erp-modal-header px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <Truck size={20} className="text-clay-text-accent" />
-            <h2 className="font-bold text-base text-clay-text-primary">
+            <Truck size={20} className="text-[var(--erp-tomato-500)]" />
+            <h2 className="font-bold text-base">
               {initialSupplier ? 'Editar Proveedor' : 'Registrar Nuevo Proveedor'}
             </h2>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="text-clay-text-muted hover:text-clay-text-primary p-1 rounded-full hover:bg-clay-bg-hover transition-all"
+            className="text-white/75 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
           >
             <X size={20} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto flex-1">
           <div>
-            <label className="block text-xs font-bold text-clay-text-accent uppercase tracking-wider mb-2">
+            <label className="block text-xs font-bold text-[var(--erp-text-secondary)] mb-1.5">
               RIF *
             </label>
             <input
@@ -118,21 +118,21 @@ export const SupplierModal: React.FC<SupplierModalProps> = ({
                 setRif(e.target.value);
                 if (rifError) setRifError(null);
               }}
-              className={`clay-input clay-rounded-md ${rifError ? 'border-red-400 bg-red-50' : ''}`}
+              className={`erp-input font-mono ${rifError ? 'border-[var(--erp-tomato-600)] bg-[var(--erp-tomato-100)]' : ''}`}
             />
             {rifError && (
-              <div className="flex items-center gap-2 mt-2 text-red-600 text-sm font-medium">
+              <div className="flex items-center gap-2 mt-1.5 text-[var(--erp-tomato-600)] text-xs font-semibold">
                 <AlertCircle size={14} />
                 <span>{rifError}</span>
               </div>
             )}
-            <p className="text-[11px] text-clay-text-muted mt-1">
+            <p className="text-[11px] text-[var(--erp-text-muted)] mt-1">
               Formato: J/V/E/G/P + guion + 8 números + guion + dígito verificador.
             </p>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-clay-text-accent uppercase tracking-wider mb-2">
+            <label className="block text-xs font-bold text-[var(--erp-text-secondary)] mb-1.5">
               Razón Social / Nombre Comercial *
             </label>
             <input
@@ -141,58 +141,58 @@ export const SupplierModal: React.FC<SupplierModalProps> = ({
               placeholder="Ej: Distribuidora Alimentos Los Andes, C.A."
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="clay-input clay-rounded-md"
+              className="erp-input"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-clay-text-accent uppercase tracking-wider mb-2">
+            <label className="block text-xs font-bold text-[var(--erp-text-secondary)] mb-1.5">
               Dirección Fiscal
             </label>
             <textarea
               rows={2}
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              className="clay-input clay-rounded-md resize-none"
+              className="erp-input resize-none"
               placeholder="Ej: Zona Industrial, Valencia, Edo. Carabobo"
             />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-clay-text-accent uppercase tracking-wider mb-2">
+              <label className="block text-xs font-bold text-[var(--erp-text-secondary)] mb-1.5">
                 Teléfono
               </label>
               <input
                 type="text"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="clay-input clay-rounded-md"
+                className="erp-input"
                 placeholder="0241-5550001"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-clay-text-accent uppercase tracking-wider mb-2">
+              <label className="block text-xs font-bold text-[var(--erp-text-secondary)] mb-1.5">
                 Email
               </label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="clay-input clay-rounded-md"
+                className="erp-input"
                 placeholder="ventas@proveedor.com"
               />
             </div>
           </div>
 
-          <div className="bg-clay-bg-accent clay-rounded-md p-4 border border-clay-border space-y-4">
-            <div className="flex items-center gap-2 text-xs font-bold text-clay-text-accent uppercase tracking-wider">
+          <div className="erp-surface-alt p-4 space-y-4">
+            <div className="flex items-center gap-2 text-xs font-bold text-[var(--erp-fir-text)]">
               <UserCheck size={14} />
               <span>Configuración de Retenciones (Por Defecto)</span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-clay-text-accent mb-2">
+                <label className="block text-xs font-bold text-[var(--erp-text-secondary)] mb-1.5">
                   Retención IVA (%)
                 </label>
                 <div className="flex items-center gap-1.5">
@@ -201,14 +201,14 @@ export const SupplierModal: React.FC<SupplierModalProps> = ({
                     step="0.01"
                     value={withholdingIvaRate}
                     onChange={(e) => setWithholdingIvaRate(parseFloat(e.target.value) || 0)}
-                    className="clay-input clay-rounded-md text-right font-bold text-sm w-full"
+                    className="erp-input text-right font-mono font-bold text-sm"
                   />
-                  <span className="text-sm font-bold text-clay-text-muted">%</span>
+                  <span className="text-sm font-bold text-[var(--erp-text-muted)]">%</span>
                 </div>
-                <p className="text-[10px] text-clay-text-muted mt-0.5">Estándar: 75%</p>
+                <p className="text-[10px] text-[var(--erp-text-muted)] mt-0.5">Estándar: 75%</p>
               </div>
               <div>
-                <label className="block text-xs font-bold text-clay-text-accent mb-2">
+                <label className="block text-xs font-bold text-[var(--erp-text-secondary)] mb-1.5">
                   Retención ISLR (%)
                 </label>
                 <div className="flex items-center gap-1.5">
@@ -217,28 +217,28 @@ export const SupplierModal: React.FC<SupplierModalProps> = ({
                     step="0.01"
                     value={withholdingIslrRate}
                     onChange={(e) => setWithholdingIslrRate(parseFloat(e.target.value) || 0)}
-                    className="clay-input clay-rounded-md text-right font-bold text-sm w-full"
+                    className="erp-input text-right font-mono font-bold text-sm"
                   />
-                  <span className="text-sm font-bold text-clay-text-muted">%</span>
+                  <span className="text-sm font-bold text-[var(--erp-text-muted)]">%</span>
                 </div>
-                <p className="text-[10px] text-clay-text-muted mt-0.5">Según actividad</p>
+                <p className="text-[10px] text-[var(--erp-text-muted)] mt-0.5">Según actividad</p>
               </div>
             </div>
           </div>
 
-          <div className="pt-4 flex items-center justify-end gap-3 border-t border-clay-border">
+          <div className="pt-4 flex items-center justify-end gap-3 border-t border-[var(--erp-border)]">
             <button
               type="button"
               onClick={onClose}
-              className="clay-button clay-rounded-full px-4 py-2 text-sm font-bold"
+              className="erp-btn-secondary"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="clay-button clay-rounded-full px-5 py-2 bg-clay-bg-button text-white font-bold text-sm shadow-lift"
+              className="erp-btn-primary"
             >
-              <Save size={16} className="mr-2" />
+              <Save size={15} />
               {initialSupplier ? 'Guardar Cambios' : 'Crear Proveedor'}
             </button>
           </div>

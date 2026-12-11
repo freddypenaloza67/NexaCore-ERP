@@ -1,0 +1,8 @@
+{
+  "name": "NexaCore-ERP",
+  "description": "Sistema ERP NexaCore-ERP para punto de venta, compras, ventas, inventario, contabilidad y reportes fiscales.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

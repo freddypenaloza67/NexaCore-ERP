@@ -1,5 +1,5 @@
 /**
- * Utilidades para manejo de temas con claymorphism
+ * Utilidades para manejo de temas de NexaCore-ERP
  */
 
 export const THEME = {
@@ -9,7 +9,8 @@ export const THEME = {
 
 export const getStoredTheme = (): 'light' | 'dark' | null => {
   if (typeof localStorage !== 'undefined') {
-    return localStorage.getItem('theme') as 'light' | 'dark' | null;
+    const saved = localStorage.getItem('theme');
+    if (saved === 'light' || saved === 'dark') return saved;
   }
   return null;
 };
@@ -27,11 +28,12 @@ export const getActiveTheme = (): 'light' | 'dark' => {
   return getSystemTheme();
 };
 
-export const applyTheme = (theme: 'light' | 'dark'): void => {
+export const applyTheme = (theme: 'light' | 'dark', persist = false): void => {
   if (typeof document !== 'undefined') {
     document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.classList.toggle('dark', theme === 'dark');
   }
-  if (typeof localStorage !== 'undefined') {
+  if (persist && typeof localStorage !== 'undefined') {
     localStorage.setItem('theme', theme);
   }
 };

@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { X, BookOpen, ChevronDown, AlertCircle, CheckCircle, Save } from 'lucide-react';
+import { X, BookOpen, AlertCircle, CheckCircle, Save } from 'lucide-react';
 import type { Account, AccountType, AccountNature } from '../types';
 
-const ACCOUNT_TYPES: { value: AccountType; label: string; icon: string }[] = [
-  { value: 'activo', label: 'Activo', icon: '💰' },
-  { value: 'pasivo', label: 'Pasivo', icon: '📋' },
-  { value: 'patrimonio', label: 'Patrimonio', icon: '🏛️' },
-  { value: 'ingreso', label: 'Ingreso', icon: '📈' },
-  { value: 'gasto', label: 'Gasto', icon: '📉' },
-  { value: 'costo', label: 'Costo', icon: '🏭' },
+const ACCOUNT_TYPES: { value: AccountType; label: string }[] = [
+  { value: 'activo', label: 'Activo' },
+  { value: 'pasivo', label: 'Pasivo' },
+  { value: 'patrimonio', label: 'Patrimonio' },
+  { value: 'ingreso', label: 'Ingreso' },
+  { value: 'gasto', label: 'Gasto' },
+  { value: 'costo', label: 'Costo' },
 ];
 
 const ACCOUNT_NATURES: { value: AccountNature; label: string }[] = [
@@ -42,7 +42,6 @@ export const AccountModal: React.FC<AccountModalProps> = ({
   const [description, setDescription] = useState('');
   const [codeError, setCodeError] = useState<string | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
-  const [showParentSelector, setShowParentSelector] = useState(false);
 
   const availableParents = accounts.filter(a =>
     a.isActive && a.level <= 2 && a.id !== (initialAccount?.id || '')
@@ -74,24 +73,22 @@ export const AccountModal: React.FC<AccountModalProps> = ({
     setNameError(null);
   }, [initialAccount, isOpen]);
 
-  useEffect(() => {
-    if (type === 'activo' || type === 'gasto' || type === 'costo') {
-      setNature('deudora');
-    } else {
-      setNature('acreedora');
-    }
-  }, [type]);
+  const handleTypeChange = (nextType: AccountType) => {
+    setType(nextType);
+    setNature(nextType === 'activo' || nextType === 'gasto' || nextType === 'costo' ? 'deudora' : 'acreedora');
+  };
 
-  useEffect(() => {
-    setAllowPosting(level >= 3);
-  }, [level]);
+  const handleLevelChange = (nextLevel: number) => {
+    setLevel(nextLevel);
+    setAllowPosting(nextLevel >= 3);
+  };
 
   const validateForm = () => {
     let valid = true;
     if (!code.trim()) {
       setCodeError('El código es obligatorio');
       valid = false;
-    } else if (!/^[\d\-]+$/.test(code.trim())) {
+    } else if (!/^[\d-]+$/.test(code.trim())) {
       setCodeError('Solo números y guiones');
       valid = false;
     }
@@ -140,25 +137,20 @@ export const AccountModal: React.FC<AccountModalProps> = ({
 
   if (!isOpen) return null;
 
-  const getParentName = (id: string | null) => {
-    if (!id) return '— Sin cuenta padre (Nivel 1 — Mayor) —';
-    const parent = accounts.find(a => a.id === id);
-    return parent ? `${parent.code} - ${parent.name}` : 'Cuenta no encontrada';
-  };
-
   return (
-    <div className="fixed inset-0 bg-black/30 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
-      <div className="clay-card clay-rounded clay-hover:hover:shadow-lift transition-all duration-300 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-y-auto">
-        <div className="border-b border-clay-border bg-clay-bg-accent px-6 py-4 flex items-center justify-between rounded-t-[2.5rem]">
+    <div className="fixed inset-0 bg-black/45 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+      <div className="erp-modal w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+        <div className="erp-modal-header px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <BookOpen size={20} className="text-clay-text-accent" />
-            <h2 className="font-bold text-base text-clay-text-primary">
+            <BookOpen size={20} className="text-[var(--erp-tomato-500)]" />
+            <h2 className="font-bold text-base">
               {initialAccount ? 'Editar Cuenta Contable' : 'Crear Nueva Cuenta'}
             </h2>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="text-clay-text-muted hover:text-clay-text-primary p-1 rounded-full hover:bg-clay-bg-hover transition-all"
+            className="text-white/75 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
           >
             <X size={20} />
           </button>
@@ -167,7 +159,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
         <form onSubmit={handleSubmit} className="p-6 space-y-5 overflow-y-auto flex-1">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-clay-text-accent uppercase tracking-wider mb-2">
+              <label className="block text-xs font-bold text-[var(--erp-text-secondary)] mb-1.5">
                 Código *
               </label>
               <input
@@ -179,17 +171,17 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   setCode(e.target.value.toUpperCase());
                   if (codeError) setCodeError(null);
                 }}
-                className={`clay-input clay-rounded-md font-mono text-sm ${rifError ? 'border-red-400 bg-red-50' : ''}`}
+                className={`erp-input font-mono text-sm ${codeError ? 'border-[var(--erp-tomato-600)] bg-[var(--erp-tomato-100)]' : ''}`}
               />
               {codeError && (
-                <div className="flex items-center gap-2 mt-2 text-red-600 text-sm font-medium">
+                <div className="flex items-center gap-2 mt-1.5 text-[var(--erp-tomato-600)] text-xs font-semibold">
                   <AlertCircle size={14} />
                   <span>{codeError}</span>
                 </div>
               )}
             </div>
             <div>
-              <label className="block text-xs font-bold text-clay-text-accent uppercase tracking-wider mb-2">
+              <label className="block text-xs font-bold text-[var(--erp-text-secondary)] mb-1.5">
                 Nombre de la Cuenta *
               </label>
               <input
@@ -201,10 +193,10 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   setName(e.target.value);
                   if (nameError) setNameError(null);
                 }}
-                className="clay-input clay-rounded-md"
+                className={`erp-input ${nameError ? 'border-[var(--erp-tomato-600)] bg-[var(--erp-tomato-100)]' : ''}`}
               />
               {nameError && (
-                <div className="flex items-center gap-2 mt-2 text-red-600 text-sm font-medium">
+                <div className="flex items-center gap-2 mt-1.5 text-[var(--erp-tomato-600)] text-xs font-semibold">
                   <AlertCircle size={14} />
                   <span>{nameError}</span>
                 </div>
@@ -214,29 +206,29 @@ export const AccountModal: React.FC<AccountModalProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-clay-text-accent uppercase tracking-wider mb-2">
+              <label className="block text-xs font-bold text-[var(--erp-text-secondary)] mb-1.5">
                 Tipo de Cuenta *
               </label>
               <select
                 value={type}
-                onChange={(e) => setType(e.target.value as AccountType)}
-                className="clay-input clay-rounded-md text-sm bg-clay-bg-card"
+                onChange={(e) => handleTypeChange(e.target.value as AccountType)}
+                className="erp-select text-sm"
               >
                 {ACCOUNT_TYPES.map(t => (
                   <option key={t.value} value={t.value}>
-                    {t.icon} {t.label}
+                    {t.label}
                   </option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-clay-text-accent uppercase tracking-wider mb-2">
+              <label className="block text-xs font-bold text-[var(--erp-text-secondary)] mb-1.5">
                 Naturaleza *
               </label>
               <select
                 value={nature}
                 onChange={(e) => setNature(e.target.value as AccountNature)}
-                className="clay-input clay-rounded-md text-sm bg-clay-bg-card"
+                className="erp-select text-sm"
               >
                 {ACCOUNT_NATURES.map(n => (
                   <option key={n.value} value={n.value}>
@@ -249,13 +241,13 @@ export const AccountModal: React.FC<AccountModalProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-clay-text-accent uppercase tracking-wider mb-2">
+              <label className="block text-xs font-bold text-[var(--erp-text-secondary)] mb-1.5">
                 Nivel Jerárquico *
               </label>
               <select
                 value={level}
-                onChange={(e) => setLevel(parseInt(e.target.value))}
-                className="clay-input clay-rounded-md text-sm bg-clay-bg-card"
+                onChange={(e) => handleLevelChange(parseInt(e.target.value))}
+                className="erp-select text-sm"
               >
                 <option value={1}>1 - Cuenta Mayor (Resumen)</option>
                 <option value={2}>2 - Subcuenta Mayor (Grupo)</option>
@@ -264,53 +256,51 @@ export const AccountModal: React.FC<AccountModalProps> = ({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-clay-text-accent uppercase tracking-wider mb-2">
+              <label className="block text-xs font-bold text-[var(--erp-text-secondary)] mb-1.5">
                 Cuenta Padre
               </label>
-              <div className="relative">
-                <select
-                  value={parentId || ''}
-                  onChange={(e) => setParentId(e.target.value || null)}
-                  className="clay-input clay-rounded-md text-sm bg-clay-bg-card w-full appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20fill%3D%22%2364748b%22%20d%3D%22M4.646%207.646a.5.5%200%201%20.708-.708L8%209.293l2.646-2.647a.5.5%200%201%20.708.708l-3%203a.5.5%200%201-.708%200l-3-3z%22%2F%3E%3C%2Fsvg%3E')] bg-[right_12px_center] bg-no-repeat pr-10"
-                >
-                  <option value="">— Sin cuenta padre —</option>
-                  {availableParents.map(parent => (
-                    <option key={parent.id} value={parent.id}>
-                      {parent.code} - {parent.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <select
+                value={parentId || ''}
+                onChange={(e) => setParentId(e.target.value || null)}
+                className="erp-select text-sm"
+              >
+                <option value="">— Sin cuenta padre —</option>
+                {availableParents.map(parent => (
+                  <option key={parent.id} value={parent.id}>
+                    {parent.code} - {parent.name}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-clay-text-accent uppercase tracking-wider mb-2">
+            <label className="block text-xs font-bold text-[var(--erp-text-secondary)] mb-1.5">
               Descripción
             </label>
             <textarea
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="clay-input clay-rounded-md resize-none"
+              className="erp-input resize-none"
               placeholder="Descripción opcional"
             />
           </div>
 
-          <div className="bg-clay-bg-accent clay-rounded-md p-4 border border-clay-border">
-            <div className="flex items-center gap-2 text-xs font-bold text-clay-text-accent uppercase tracking-wider mb-3">
+          <div className="erp-surface-alt p-4">
+            <div className="flex items-center gap-2 text-xs font-bold text-[var(--erp-fir-text)] mb-3">
               <CheckCircle size={14} />
               <span>Configuración de la Cuenta</span>
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-5">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={isActive}
                   onChange={(e) => setIsActive(e.target.checked)}
-                  className="w-4 h-4 rounded border-clay-border text-clay-bg-button focus:ring-clay-border-accent"
+                  className="w-4 h-4 rounded accent-[var(--erp-fir-800)]"
                 />
-                <span className="text-sm font-medium text-clay-text-secondary">Cuenta Activa</span>
+                <span className="text-sm font-medium text-[var(--erp-text-primary)]">Cuenta Activa</span>
               </label>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
@@ -318,28 +308,28 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   checked={allowPosting}
                   onChange={(e) => setAllowPosting(e.target.checked)}
                   disabled={level < 3}
-                  className="w-4 h-4 rounded border-clay-border text-clay-bg-button focus:ring-clay-border-accent disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-4 h-4 rounded accent-[var(--erp-fir-800)] disabled:opacity-50 disabled:cursor-not-allowed"
                 />
-                <span className={`text-sm font-medium ${level < 3 ? 'text-clay-text-muted' : 'text-clay-text-secondary'}`}>
+                <span className={`text-sm font-medium ${level < 3 ? 'text-[var(--erp-text-muted)]' : 'text-[var(--erp-text-primary)]'}`}>
                   Permite Contabilizar {level < 3 && '(solo Nivel 3+)'}
                 </span>
               </label>
             </div>
           </div>
 
-          <div className="pt-4 flex items-center justify-end gap-3 border-t border-clay-border">
+          <div className="pt-4 flex items-center justify-end gap-3 border-t border-[var(--erp-border)]">
             <button
               type="button"
               onClick={onClose}
-              className="clay-button clay-rounded-full px-4 py-2 text-sm font-bold"
+              className="erp-btn-secondary"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="clay-button clay-rounded-full px-5 py-2 bg-clay-bg-button text-white font-bold text-sm shadow-lift"
+              className="erp-btn-primary"
             >
-              <Save size={16} className="mr-2" />
+              <Save size={15} />
               {initialAccount ? 'Guardar Cambios' : 'Crear Cuenta'}
             </button>
           </div>

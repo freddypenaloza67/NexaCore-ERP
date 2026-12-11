@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   LayoutDashboard,
   ShoppingCart,
+  Receipt,
   ShoppingBag,
   Package,
   BookOpen,
@@ -9,8 +10,7 @@ import {
   Settings,
   ChevronLeft,
   ChevronRight,
-  ShieldCheck,
-  Circle
+  ShieldCheck
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -20,10 +20,15 @@ interface SidebarProps {
 
 export const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
   const [collapsed, setCollapsed] = useState(false);
+  const [hoverExpanded, setHoverExpanded] = useState(false);
+  const [suppressedId, setSuppressedId] = useState<string | null>(null);
+
+  const isExpanded = !collapsed || hoverExpanded;
 
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'ventas', label: 'Ventas', icon: ShoppingCart },
+    { id: 'pos', label: 'Punto de Venta', icon: ShoppingCart },
+    { id: 'ventas', label: 'Ventas', icon: Receipt },
     { id: 'compras', label: 'Compras', icon: ShoppingBag },
     { id: 'inventario', label: 'Inventario', icon: Package },
     { id: 'contabilidad', label: 'Contabilidad', icon: BookOpen },
@@ -31,48 +36,97 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) =
     { id: 'configuracion', label: 'Configuración', icon: Settings },
   ];
 
+  const handleSelectItem = (id: string) => {
+    onViewChange(id);
+    setCollapsed(true);
+    setHoverExpanded(false);
+    setSuppressedId(id);
+  };
+
+  const handleIconHover = (id: string) => {
+    if (collapsed && suppressedId !== id) {
+      setHoverExpanded(true);
+    }
+  };
+
   return (
-    <aside className={`clay-card h-screen flex flex-col select-none z-20 transition-all duration-300 ${collapsed ? 'w-20' : 'w-64'} clay-hover:hover:shadow-lift`}>
-      {/* Brand Header - Claymorphism style */}
-      <div className="h-20 px-6 flex items-center justify-between border-b border-clay-border">
-        {!collapsed && (
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 clay-badge-clay-gold flex items-center justify-center shadow-inner">
-              <ShieldCheck size={22} />
+    <aside
+      onMouseLeave={() => {
+        setHoverExpanded(false);
+        setSuppressedId(null);
+      }}
+      className={`relative h-screen flex flex-col select-none z-20 transition-all duration-200 bg-[var(--erp-fir-900)] text-[var(--erp-fir-on-dark)] border-r border-white/10 shrink-0 ${
+        isExpanded ? 'w-64' : 'w-20'
+      }`}
+    >
+      {/* Brand Header */}
+      <div className="h-20 px-5 flex items-center justify-between border-b border-white/10 overflow-hidden">
+        {isExpanded ? (
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="relative w-10 h-10 rounded-xl bg-[#235741] border border-white/15 flex items-center justify-center shrink-0">
+              <ShieldCheck size={20} className="text-[#F7F1E3]" />
+              <span
+                aria-hidden="true"
+                className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[var(--erp-tomato-500)] ring-2 ring-[var(--erp-fir-900)]"
+              />
             </div>
-            <div className="flex flex-col">
-              <span className="font-extrabold text-clay-text-primary tracking-tight leading-none text-base">ContaOffice</span>
-              <span className="text-[10px] text-clay-text-accent font-bold uppercase tracking-widest mt-0.5">Cloud VZ</span>
+            <div className="flex flex-col min-w-0">
+              <span className="font-extrabold tracking-tight leading-none text-base text-[#F7F1E3] truncate whitespace-nowrap">
+                NexaCore-ERP
+              </span>
+              <span className="text-[11px] text-[#B7D8C5] font-medium mt-1 truncate whitespace-nowrap">
+                Gestión Fiscal & Contable
+              </span>
             </div>
           </div>
-        )}
-        {collapsed && (
-          <div className="mx-auto w-10 h-10 clay-badge-clay-gold flex items-center justify-center shadow-inner">
-            <ShieldCheck size={22} />
+        ) : (
+          <div className="relative mx-auto w-10 h-10 rounded-xl bg-[#235741] border border-white/15 flex items-center justify-center shrink-0">
+            <ShieldCheck size={20} className="text-[#F7F1E3]" />
+            <span
+              aria-hidden="true"
+              className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[var(--erp-tomato-500)] ring-2 ring-[var(--erp-fir-900)]"
+            />
           </div>
         )}
       </div>
 
-      {/* Navigation - Claymorphism menu items */}
-      <nav className="flex-1 px-3 py-4 space-y-1.5 mt-2">
+      {/* Navigation */}
+      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto overflow-x-hidden">
         {menuItems.map((item) => {
           const isActive = currentView === item.id;
           const Icon = item.icon;
           return (
             <button
               key={item.id}
-              onClick={() => onViewChange(item.id)}
-              className={`w-full flex items-center gap-3.5 px-4 py-3 clay-rounded-full font-semibold text-sm transition-all duration-300 ${
+              type="button"
+              onClick={() => handleSelectItem(item.id)}
+              onMouseEnter={() => handleIconHover(item.id)}
+              className={`w-full flex items-center ${
+                isExpanded ? 'gap-3 px-3.5' : 'justify-center px-2'
+              } py-2.5 rounded-xl font-semibold text-sm transition-colors cursor-pointer ${
                 isActive
-                  ? 'bg-clay-bg-button text-white shadow-lift border border-clay-border-accent'
-                  : 'text-clay-text-secondary hover:bg-clay-bg-hover hover:text-clay-text-primary hover:shadow-inner'
+                  ? 'bg-[#235741] text-[#FFFDF8] border border-white/15'
+                  : 'text-[#C8DFD1] hover:bg-white/8 hover:text-[#FFFDF8] border border-transparent'
               }`}
-              title={collapsed ? item.label : undefined}
+              title={!isExpanded ? item.label : undefined}
             >
-              <Icon size={20} className={isActive ? 'text-white' : 'text-clay-text-accent'} />
-              {!collapsed && <span>{item.label}</span>}
-              {!collapsed && isActive && (
-                <Circle size={6} className="ml-auto fill-white text-white" />
+              <span
+                onMouseEnter={() => handleIconHover(item.id)}
+                className="flex items-center justify-center shrink-0"
+              >
+                <Icon
+                  size={19}
+                  className={`shrink-0 ${
+                    isActive ? 'text-[var(--erp-tomato-500)]' : 'text-[#9EC7B0]'
+                  }`}
+                />
+              </span>
+              {isExpanded && <span className="truncate whitespace-nowrap">{item.label}</span>}
+              {isExpanded && isActive && (
+                <span
+                  aria-hidden="true"
+                  className="ml-auto w-2 h-2 rounded-full bg-[var(--erp-tomato-500)] shrink-0"
+                />
               )}
             </button>
           );
@@ -80,21 +134,24 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) =
       </nav>
 
       {/* Footer info */}
-      <div className="p-4 border-t border-clay-border">
-        {!collapsed ? (
-          <div className="flex flex-col gap-1.5">
-            <div className="flex items-center gap-2">
-              <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
-              <span className="text-[10px] font-bold text-clay-text-muted uppercase tracking-wider">Sistema Cumplimiento</span>
-            </div>
-            <p className="text-[11px] text-clay-text-secondary font-medium">SENIAT & NIIF Venezuela</p>
-            <p className="text-[10px] text-clay-text-muted">Versión 1.0.0</p>
+      <div className="p-4 border-t border-white/10 overflow-hidden">
+        {isExpanded ? (
+          <div className="flex flex-col gap-1">
+            <p className="text-xs text-[#E3EFE8] font-semibold whitespace-nowrap">SENIAT · NIIF Venezuela</p>
+            <p className="text-[11px] text-[#9EC7B0] whitespace-nowrap">NexaCore-ERP v1.0.0</p>
           </div>
         ) : (
           <div className="flex justify-center">
             <button
-              onClick={() => setCollapsed(false)}
-              className="clay-button clay-rounded-full w-10 h-10 flex items-center justify-center"
+              type="button"
+              onClick={() => {
+                setCollapsed(false);
+                setHoverExpanded(false);
+                setSuppressedId(null);
+              }}
+              className="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/15 text-[#F7F1E3] flex items-center justify-center transition-colors cursor-pointer"
+              aria-label="Fijar menú expandido"
+              title="Fijar menú abierto"
             >
               <ChevronRight size={18} />
             </button>
@@ -102,11 +159,17 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) =
         )}
       </div>
 
-      {/* Collapse button - floating clay button */}
-      {!collapsed && (
+      {/* Collapse button */}
+      {isExpanded && (
         <button
-          onClick={() => setCollapsed(true)}
-          className="absolute -right-3 top-20 w-7 h-7 clay-button clay-rounded-full flex items-center justify-center shadow-inner"
+          type="button"
+          onClick={() => {
+            setCollapsed(true);
+            setHoverExpanded(false);
+            setSuppressedId('toggle');
+          }}
+          className="absolute -right-3.5 top-20 w-7 h-7 rounded-full bg-[var(--erp-bg-surface)] border border-[var(--erp-border-strong)] text-[var(--erp-text-primary)] hover:bg-[var(--erp-bg-hover)] flex items-center justify-center shadow-sm transition-colors cursor-pointer"
+          aria-label="Colapsar menú"
         >
           <ChevronLeft size={14} />
         </button>

@@ -2,23 +2,23 @@ import React, { useState } from 'react';
 import {
   Plus,
   Search,
-  ArrowUpRight,
-  ArrowDownLeft,
   DollarSign,
   Boxes,
-  Tag
+  Tag,
+  Edit3
 } from 'lucide-react';
 import { useApp } from '../AppContext';
+import type { Product } from '../types';
 import { formatMoney } from '../utils/formatters';
 import { ProductModal } from '../components/ProductModal';
 
 export const Inventory: React.FC = () => {
-  const { state, addProduct } = useApp();
+  const { state, addProduct, updateProduct } = useApp();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('Todas');
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
 
-  // Filtrado de productos
   const filteredProducts = state.products.filter(product => {
     const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           product.code.toLowerCase().includes(searchTerm.toLowerCase());
@@ -26,84 +26,94 @@ export const Inventory: React.FC = () => {
     return matchesSearch && matchesCategory;
   });
 
-  // Totales de valorización del inventario
   const totalItems = state.products.reduce((acc, p) => acc + p.stock, 0);
   const totalValueUsd = state.products.reduce((acc, p) => acc + (p.stock * p.priceUsd), 0);
   const totalValueBs = totalValueUsd * state.exchangeRate.rate;
 
   return (
-    <div className="p-8 max-w-7xl mx-auto space-y-8 bg-slate-50/50 min-h-full">
-      {/* Title */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200/60 pb-6">
+    <div className="space-y-6">
+      {/* Encabezado */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[var(--erp-border)] pb-5">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-2xl font-extrabold text-[var(--erp-text-primary)] tracking-tight">
             Gestión de Inventario y Existencias
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="text-sm text-[var(--erp-text-secondary)] mt-1">
             Kardex bimonetario y control de stock valorado según tasa oficial del día.
           </p>
         </div>
         <button
-          onClick={() => setIsModalOpen(true)}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md shadow-blue-600/15 transition-all cursor-pointer"
+          type="button"
+          onClick={() => {
+            setEditingProduct(null);
+            setIsModalOpen(true);
+          }}
+          className="erp-btn-primary self-start md:self-auto"
         >
           <Plus size={16} />
           <span>Registrar Nuevo Producto</span>
         </button>
       </div>
 
-      {/* Metric Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+      {/* Tarjetas de métricas */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div className="erp-card p-5 flex items-center justify-between">
           <div>
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Total Artículos</span>
-            <span className="text-2xl font-black text-slate-900 mt-1 block">{totalItems} <span className="text-xs font-medium text-slate-400">Unids</span></span>
+            <span className="text-xs font-bold text-[var(--erp-text-secondary)] block">Total Artículos</span>
+            <span className="text-2xl font-extrabold font-mono tabular-nums text-[var(--erp-text-primary)] mt-1 block">
+              {totalItems}{' '}
+              <span className="text-xs font-sans font-medium text-[var(--erp-text-muted)]">Unids</span>
+            </span>
           </div>
-          <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center">
-            <Boxes size={24} />
+          <div className="w-12 h-12 bg-[var(--erp-fir-100)] text-[var(--erp-fir-text)] rounded-xl flex items-center justify-center shrink-0">
+            <Boxes size={22} />
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+        <div className="erp-card p-5 flex items-center justify-between">
           <div>
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Valoración Total ($ USD)</span>
-            <span className="text-2xl font-black text-slate-900 mt-1 block">{formatMoney(totalValueUsd, 'USD')}</span>
+            <span className="text-xs font-bold text-[var(--erp-text-secondary)] block">Valoración Total ($ USD)</span>
+            <span className="text-2xl font-extrabold font-mono tabular-nums text-[var(--erp-fir-text)] mt-1 block">
+              {formatMoney(totalValueUsd, 'USD')}
+            </span>
           </div>
-          <div className="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center">
-            <DollarSign size={24} />
+          <div className="w-12 h-12 bg-[var(--erp-fir-100)] text-[var(--erp-fir-text)] rounded-xl flex items-center justify-center shrink-0">
+            <DollarSign size={22} />
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between">
+        <div className="erp-card p-5 flex items-center justify-between">
           <div>
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Valoración Total (Bs.)</span>
-            <span className="text-2xl font-black text-slate-900 mt-1 block">{formatMoney(totalValueBs, 'BS')}</span>
+            <span className="text-xs font-bold text-[var(--erp-text-secondary)] block">Valoración Total (Bs.)</span>
+            <span className="text-2xl font-extrabold font-mono tabular-nums text-[var(--erp-text-primary)] mt-1 block">
+              {formatMoney(totalValueBs, 'BS')}
+            </span>
           </div>
-          <div className="w-12 h-12 bg-purple-50 text-purple-600 rounded-2xl flex items-center justify-center">
-            <Tag size={24} />
+          <div className="w-12 h-12 bg-[var(--erp-tomato-100)] text-[var(--erp-tomato-600)] rounded-xl flex items-center justify-center shrink-0">
+            <Tag size={22} />
           </div>
         </div>
       </div>
 
-      {/* Filters and Search */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+      {/* Filtros y búsqueda */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
         <div className="relative w-full sm:w-80">
-          <Search size={16} className="absolute left-3.5 top-3 text-slate-400" />
+          <Search size={16} className="absolute left-3.5 top-3 text-[var(--erp-text-muted)]" />
           <input
             type="text"
             placeholder="Buscar por código o nombre..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200/80 rounded-xl text-xs text-slate-800 font-medium focus:ring-2 focus:ring-blue-500 outline-none"
+            className="erp-input pl-10 text-xs"
           />
         </div>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <span className="text-xs font-bold text-slate-400">Categoría:</span>
+        <div className="flex items-center gap-2.5">
+          <span className="text-xs font-bold text-[var(--erp-text-secondary)] whitespace-nowrap">Categoría:</span>
           <select
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
-            className="bg-white border border-slate-200/80 rounded-xl px-4 py-2 text-xs font-bold text-slate-700 outline-none cursor-pointer"
+            className="erp-select text-xs font-bold cursor-pointer w-auto"
           >
             <option value="Todas">Todas las categorías</option>
             <option value="Alimentos">Alimentos</option>
@@ -114,54 +124,62 @@ export const Inventory: React.FC = () => {
         </div>
       </div>
 
-      {/* Inventory Table Card */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+      {/* Tabla de Inventario */}
+      <div className="erp-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider bg-slate-50/50">
-                <th className="py-4 px-6">Código / SKU</th>
-                <th className="py-4 px-6">Producto / Descripción</th>
-                <th className="py-4 px-6">Categoría</th>
-                <th className="py-4 px-6 text-right">Existencia</th>
-                <th className="py-4 px-6 text-right">Precio USD ($)</th>
-                <th className="py-4 px-6 text-right">Precio BCV (Bs.)</th>
-                <th className="py-4 px-6 text-center">Acciones</th>
+              <tr className="border-b border-[var(--erp-border)] text-[11px] font-bold text-[var(--erp-text-secondary)] bg-[var(--erp-bg-surface-alt)]">
+                <th className="py-3.5 px-5">SKU / Cód. Barras</th>
+                <th className="py-3.5 px-5">Producto / Descripción</th>
+                <th className="py-3.5 px-5">Categoría</th>
+                <th className="py-3.5 px-5 text-right">Existencia</th>
+                <th className="py-3.5 px-5 text-right">Costo Und. ($)</th>
+                <th className="py-3.5 px-5 text-right">P. Venta ($)</th>
+                <th className="py-3.5 px-5 text-right">P. Venta (Bs.)</th>
+                <th className="py-3.5 px-5 text-center">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-sm">
+            <tbody className="divide-y divide-[var(--erp-border)] text-sm">
               {filteredProducts.map((product) => {
                 const priceBs = product.priceUsd * state.exchangeRate.rate;
                 return (
-                  <tr key={product.id} className="hover:bg-slate-50/80 transition-colors">
-                    <td className="py-4 px-6 font-mono font-bold text-xs text-slate-700">
+                  <tr key={product.id} className="hover:bg-[var(--erp-bg-hover)]/45 transition-colors">
+                    <td className="py-3.5 px-5 font-mono font-bold text-xs text-[var(--erp-text-secondary)]">
                       {product.code}
                     </td>
-                    <td className="py-4 px-6">
-                      <div className="font-bold text-slate-900 leading-snug">{product.name}</div>
-                      <span className="text-[10px] text-slate-400">Unidad: {product.unit}</span>
+                    <td className="py-3.5 px-5">
+                      <div className="font-bold text-[var(--erp-text-primary)] leading-snug">{product.name}</div>
+                      <span className="text-xs text-[var(--erp-text-muted)]">Unidad: {product.unit}</span>
                     </td>
-                    <td className="py-4 px-6">
-                      <span className="px-2.5 py-1 bg-slate-100 text-slate-600 rounded-lg text-xs font-semibold">
-                        {product.category}
-                      </span>
+                    <td className="py-3.5 px-5 text-xs font-semibold text-[var(--erp-text-secondary)]">
+                      {product.category}
                     </td>
-                    <td className="py-4 px-6 text-right font-extrabold text-slate-900">
-                      {product.stock} <span className="text-xs font-normal text-slate-400">{product.unit}</span>
+                    <td className="py-3.5 px-5 text-right font-bold font-mono tabular-nums text-[var(--erp-text-primary)]">
+                      {product.stock}{' '}
+                      <span className="text-xs font-sans font-normal text-[var(--erp-text-muted)]">{product.unit}</span>
                     </td>
-                    <td className="py-4 px-6 text-right font-extrabold text-slate-900">
+                    <td className="py-3.5 px-5 text-right font-mono tabular-nums text-xs text-[var(--erp-text-secondary)]">
+                      {product.costUsd !== undefined ? formatMoney(product.costUsd, 'USD') : '—'}
+                    </td>
+                    <td className="py-3.5 px-5 text-right font-bold font-mono tabular-nums text-[var(--erp-text-primary)]">
                       {formatMoney(product.priceUsd, 'USD')}
                     </td>
-                    <td className="py-4 px-6 text-right font-extrabold text-emerald-800">
+                    <td className="py-3.5 px-5 text-right font-bold font-mono tabular-nums text-[var(--erp-fir-text)]">
                       {formatMoney(priceBs, 'BS')}
                     </td>
-                    <td className="py-4 px-6 text-center">
+                    <td className="py-3.5 px-5 text-center">
                       <div className="flex items-center justify-center gap-1.5">
-                        <button className="p-1.5 hover:bg-emerald-50 text-slate-400 hover:text-emerald-600 rounded-lg transition-colors" title="Entrada">
-                          <ArrowDownLeft size={16} />
-                        </button>
-                        <button className="p-1.5 hover:bg-rose-50 text-slate-400 hover:text-rose-600 rounded-lg transition-colors" title="Salida">
-                          <ArrowUpRight size={16} />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingProduct(product);
+                            setIsModalOpen(true);
+                          }}
+                          className="p-1.5 hover:bg-[var(--erp-fir-100)] text-[var(--erp-text-muted)] hover:text-[var(--erp-fir-text)] rounded-lg transition-colors cursor-pointer"
+                          title="Editar producto, SKU o precio"
+                        >
+                          <Edit3 size={16} />
                         </button>
                       </div>
                     </td>
@@ -171,13 +189,29 @@ export const Inventory: React.FC = () => {
             </tbody>
           </table>
         </div>
+
+        {filteredProducts.length === 0 && (
+          <div className="p-8 text-center text-[var(--erp-text-muted)]">
+            <Boxes size={32} className="mx-auto mb-2 opacity-60" />
+            <p className="text-xs">No se encontraron productos con ese criterio</p>
+          </div>
+        )}
       </div>
 
       <ProductModal
         isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onSave={addProduct}
-        currentRate={state.exchangeRate.rate}
+        onClose={() => {
+          setIsModalOpen(false);
+          setEditingProduct(null);
+        }}
+        initialProduct={editingProduct}
+        onSave={(prodData) => {
+          if ('id' in prodData) {
+            updateProduct(prodData);
+          } else {
+            addProduct(prodData);
+          }
+        }}
       />
     </div>
   );

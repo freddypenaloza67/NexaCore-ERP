@@ -9,12 +9,15 @@ import { Sales } from './modules/Sales';
 import { Accounting } from './modules/Accounting';
 import { Dashboard } from './modules/Dashboard';
 import { Reports } from './modules/Reports';
+import { POS } from './modules/POS';
 
 export const App: React.FC = () => {
-  const [currentView, setCurrentView] = useState<string>('dashboard');
+  const [currentView, setCurrentView] = useState<string>('pos');
 
   const renderContent = () => {
     switch (currentView) {
+      case 'pos':
+        return <POS />;
       case 'dashboard':
         return <Dashboard />;
       case 'ventas':
@@ -35,18 +38,17 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="flex h-screen clay-bg-primary overflow-hidden font-sans text-clay-text-primary clay-rounded" style={{ background: 'var(--clay-bg-primary)' }}>
-      {/* Barra Lateral Colapsable - Claymorphism */}
+    <div className="flex h-screen overflow-hidden bg-[var(--erp-bg-canvas)] text-[var(--erp-text-primary)]">
+      {/* Barra Lateral Colapsable — Verde Abeto */}
       <Sidebar currentView={currentView} onViewChange={setCurrentView} />
 
-      {/* Área Principal */}
+      {/* Área Principal — Crema Clásica */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        {/* Barra Superior con Selector de Empresa Activa y Tasa */}
         <Header />
-
-        {/* Contenido Dinámico */}
-        <main className="flex-1 overflow-y-auto p-6 clay-rounded-md clay-hover:hover:shadow-lift transition-all duration-300">
-          {renderContent()}
+        <main className={`flex-1 overflow-y-auto ${currentView === 'pos' ? 'p-4 md:p-5' : 'p-6 md:p-8'}`}>
+          <div className={currentView === 'pos' ? 'w-full' : 'max-w-7xl mx-auto'}>
+            {renderContent()}
+          </div>
         </main>
       </div>
     </div>

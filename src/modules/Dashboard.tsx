@@ -10,13 +10,13 @@ export const Dashboard: React.FC = () => {
   const { state } = useApp();
   const rate = state.exchangeRate.rate;
 
-  // Calculos de ventas
+  // Cálculos de ventas
   const totalSalesUsd = state.sales.reduce((sum, s) => sum + s.totalAmountUsd, 0);
   const totalSalesBs = totalSalesUsd * rate;
   const totalSalesIvaUsd = state.sales.reduce((sum, s) => sum + s.totalIva, 0);
   const totalSalesRetIvaUsd = state.sales.reduce((sum, s) => sum + s.withholdingIva, 0);
 
-  // Calculos de compras
+  // Cálculos de compras
   const totalPurchasesUsd = state.purchases.reduce((sum, p) => sum + p.totalAmountUsd, 0);
   const totalPurchasesBs = totalPurchasesUsd * rate;
   const totalPurchasesIvaUsd = state.purchases.reduce((sum, p) => sum + p.totalIva, 0);
@@ -37,212 +37,283 @@ export const Dashboard: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Saludo y Empresa */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white p-6 rounded-3xl shadow-lg border border-slate-800">
+      {/* Banner Principal — Verde Abeto (30%) */}
+      <div className="bg-[var(--erp-fir-900)] text-[var(--erp-fir-on-dark)] p-6 md:p-7 rounded-2xl border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-blue-400 font-bold text-xs uppercase tracking-wider mb-1">
-            <Building2 size={16} />
-            <span>{state.company?.name || 'Mi Empresa, C.A.'} • RIF {state.company?.rif}</span>
+          <div className="flex items-center gap-2 text-[#B7D8C5] font-bold text-xs mb-1.5">
+            <Building2 size={15} className="text-[var(--erp-tomato-500)]" />
+            <span>{state.company?.name || 'Mi Empresa, C.A.'}</span>
+            <span aria-hidden="true">·</span>
+            <span className="font-mono">RIF {state.company?.rif}</span>
           </div>
-          <h1 className="text-2xl font-black tracking-tight">Panel de Control Financiero y Fiscal</h1>
-          <p className="text-slate-400 text-sm mt-1">
-            Resumen consolidado bimonetario al tipo de cambio BCV: <strong className="text-emerald-400">Bs. {formatMoney(rate)} / USD</strong>
+          <h1 className="text-2xl font-extrabold tracking-tight text-[#FFFDF8]">
+            Panel de Control Financiero y Fiscal
+          </h1>
+          <p className="text-[#C8DFD1] text-sm mt-1">
+            Resumen consolidado bimonetario al tipo de cambio BCV:{' '}
+            <strong className="text-[#FFFDF8] font-mono tabular-nums">
+              Bs. {formatMoney(rate)} / USD
+            </strong>
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="bg-white/10 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-white/10 text-right">
-            <span className="text-[10px] font-bold text-slate-300 uppercase block">Moneda de Referencia</span>
-            <span className="text-sm font-black text-white">USD / VEV (Bs.)</span>
-          </div>
+        <div className="bg-white/10 px-4 py-3 rounded-xl border border-white/15 text-right shrink-0">
+          <span className="text-[11px] font-semibold text-[#C8DFD1] block">
+            Moneda de Referencia
+          </span>
+          <span className="text-sm font-bold font-mono text-[#FFFDF8]">
+            USD / VEV (Bs.)
+          </span>
         </div>
       </div>
 
-      {/* KPI Cards Principal */}
+      {/* Tarjetas KPI — Superficie Crema (60%) con acentos Abeto y Tomate */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Ventas Totales */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm space-y-3 relative overflow-hidden group hover:shadow-md transition-all">
+        <div className="erp-card p-5 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Ventas Totales</span>
-            <div className="p-2 bg-emerald-50 text-emerald-600 rounded-xl">
+            <span className="text-xs font-bold text-[var(--erp-text-secondary)]">
+              Ventas Totales
+            </span>
+            <div className="p-2 bg-[var(--erp-fir-100)] text-[var(--erp-fir-text)] rounded-xl">
               <TrendingUp size={18} />
             </div>
           </div>
           <div>
-            <div className="text-2xl font-black text-slate-900">${formatMoney(totalSalesUsd)}</div>
-            <div className="text-xs font-bold text-slate-500 mt-0.5">Bs. {formatMoney(totalSalesBs)}</div>
+            <div className="text-2xl font-extrabold font-mono tabular-nums text-[var(--erp-text-primary)]">
+              ${formatMoney(totalSalesUsd)}
+            </div>
+            <div className="text-xs font-semibold font-mono tabular-nums text-[var(--erp-text-secondary)] mt-0.5">
+              Bs. {formatMoney(totalSalesBs)}
+            </div>
           </div>
-          <div className="flex items-center justify-between text-[11px] text-slate-500 pt-2 border-t border-slate-100">
-            <span>{state.sales.length} Facturas registradas</span>
-            <span className="text-emerald-600 font-bold">IVA: ${formatMoney(totalSalesIvaUsd)}</span>
+          <div className="flex items-center justify-between text-xs text-[var(--erp-text-muted)] pt-2.5 border-t border-[var(--erp-border)]">
+            <span>{state.sales.length} facturas</span>
+            <span className="text-[var(--erp-fir-text)] font-bold font-mono tabular-nums">
+              IVA: ${formatMoney(totalSalesIvaUsd)}
+            </span>
           </div>
         </div>
 
-        {/* Compras Totales */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm space-y-3 relative overflow-hidden group hover:shadow-md transition-all">
+        {/* Compras Totales (egreso -> acento Rojo Tomate) */}
+        <div className="erp-card p-5 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Compras Totales</span>
-            <div className="p-2 bg-purple-50 text-purple-600 rounded-xl">
+            <span className="text-xs font-bold text-[var(--erp-text-secondary)]">
+              Compras Totales
+            </span>
+            <div className="p-2 bg-[var(--erp-tomato-100)] text-[var(--erp-tomato-600)] rounded-xl">
               <TrendingDown size={18} />
             </div>
           </div>
           <div>
-            <div className="text-2xl font-black text-slate-900">${formatMoney(totalPurchasesUsd)}</div>
-            <div className="text-xs font-bold text-slate-500 mt-0.5">Bs. {formatMoney(totalPurchasesBs)}</div>
+            <div className="text-2xl font-extrabold font-mono tabular-nums text-[var(--erp-text-primary)]">
+              ${formatMoney(totalPurchasesUsd)}
+            </div>
+            <div className="text-xs font-semibold font-mono tabular-nums text-[var(--erp-text-secondary)] mt-0.5">
+              Bs. {formatMoney(totalPurchasesBs)}
+            </div>
           </div>
-          <div className="flex items-center justify-between text-[11px] text-slate-500 pt-2 border-t border-slate-100">
-            <span>{state.purchases.length} Compras registradas</span>
-            <span className="text-purple-600 font-bold">Ret. IVA: ${formatMoney(totalPurchasesRetIvaUsd)}</span>
+          <div className="flex items-center justify-between text-xs text-[var(--erp-text-muted)] pt-2.5 border-t border-[var(--erp-border)]">
+            <span>{state.purchases.length} compras</span>
+            <span className="text-[var(--erp-tomato-600)] font-bold font-mono tabular-nums">
+              Ret. IVA: ${formatMoney(totalPurchasesRetIvaUsd)}
+            </span>
           </div>
         </div>
 
         {/* Valor Inventario */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm space-y-3 relative overflow-hidden group hover:shadow-md transition-all">
+        <div className="erp-card p-5 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Valor Inventario</span>
-            <div className="p-2 bg-blue-50 text-blue-600 rounded-xl">
+            <span className="text-xs font-bold text-[var(--erp-text-secondary)]">
+              Valor Inventario
+            </span>
+            <div className="p-2 bg-[var(--erp-fir-100)] text-[var(--erp-fir-text)] rounded-xl">
               <Package size={18} />
             </div>
           </div>
           <div>
-            <div className="text-2xl font-black text-slate-900">${formatMoney(totalInventoryUsd)}</div>
-            <div className="text-xs font-bold text-slate-500 mt-0.5">Bs. {formatMoney(totalInventoryBs)}</div>
+            <div className="text-2xl font-extrabold font-mono tabular-nums text-[var(--erp-text-primary)]">
+              ${formatMoney(totalInventoryUsd)}
+            </div>
+            <div className="text-xs font-semibold font-mono tabular-nums text-[var(--erp-text-secondary)] mt-0.5">
+              Bs. {formatMoney(totalInventoryBs)}
+            </div>
           </div>
-          <div className="flex items-center justify-between text-[11px] text-slate-500 pt-2 border-t border-slate-100">
-            <span>{state.products.length} Productos</span>
-            <span className="text-blue-600 font-bold">{totalItemsCount} Unidades</span>
+          <div className="flex items-center justify-between text-xs text-[var(--erp-text-muted)] pt-2.5 border-t border-[var(--erp-border)]">
+            <span>{state.products.length} productos</span>
+            <span className="text-[var(--erp-fir-text)] font-bold font-mono tabular-nums">
+              {totalItemsCount} unidades
+            </span>
           </div>
         </div>
 
         {/* Posición Fiscal IVA */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm space-y-3 relative overflow-hidden group hover:shadow-md transition-all">
+        <div className="erp-card p-5 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Estimación IVA SENIAT</span>
-            <div className={`p-2 rounded-xl ${isIvaPayable ? 'bg-amber-50 text-amber-600' : 'bg-emerald-50 text-emerald-600'}`}>
+            <span className="text-xs font-bold text-[var(--erp-text-secondary)]">
+              Estimación IVA SENIAT
+            </span>
+            <div
+              className={`p-2 rounded-xl ${
+                isIvaPayable
+                  ? 'bg-[var(--erp-tomato-100)] text-[var(--erp-tomato-600)]'
+                  : 'bg-[var(--erp-fir-100)] text-[var(--erp-fir-text)]'
+              }`}
+            >
               <ShieldCheck size={18} />
             </div>
           </div>
           <div>
-            <div className={`text-2xl font-black ${isIvaPayable ? 'text-amber-600' : 'text-emerald-600'}`}>
+            <div
+              className={`text-2xl font-extrabold font-mono tabular-nums ${
+                isIvaPayable ? 'text-[var(--erp-tomato-600)]' : 'text-[var(--erp-fir-text)]'
+              }`}
+            >
               ${formatMoney(Math.abs(netIvaUsd))}
             </div>
-            <div className="text-xs font-bold text-slate-500 mt-0.5">
+            <div className="text-xs font-semibold font-mono tabular-nums text-[var(--erp-text-secondary)] mt-0.5">
               Bs. {formatMoney(Math.abs(netIvaUsd) * rate)}
             </div>
           </div>
-          <div className="flex items-center justify-between text-[11px] font-bold pt-2 border-t border-slate-100">
-            <span className={isIvaPayable ? 'text-amber-700' : 'text-emerald-700'}>
-              {isIvaPayable ? '⚠️ IVA a Pagar (Débito > Crédito)' : '✓ Crédito a Favor (Excedente)'}
+          <div className="text-xs font-bold pt-2.5 border-t border-[var(--erp-border)]">
+            <span className={isIvaPayable ? 'text-[var(--erp-tomato-600)]' : 'text-[var(--erp-fir-text)]'}>
+              {isIvaPayable ? 'IVA a pagar (Débito > Crédito)' : 'Crédito fiscal a favor'}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Grid Secundario: Resumen de Asientos + Terceros */}
+      {/* Grid Secundario */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Asientos Contables */}
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div className="flex items-center gap-2 text-slate-900 font-bold text-sm">
-              <BookOpen size={18} className="text-blue-600" />
+        <div className="erp-card p-6 space-y-4">
+          <div className="flex items-center justify-between border-b border-[var(--erp-border)] pb-3">
+            <div className="flex items-center gap-2 text-[var(--erp-text-primary)] font-bold text-sm">
+              <BookOpen size={18} className="text-[var(--erp-fir-text)]" />
               <span>Contabilidad Diaria</span>
             </div>
-            <span className="px-2.5 py-0.5 text-xs font-bold bg-blue-50 text-blue-700 rounded-full">
-              {postedEntriesCount} / {totalEntriesCount} Contabilizados
+            <span className="text-xs font-bold font-mono tabular-nums text-[var(--erp-fir-text)]">
+              {postedEntriesCount}/{totalEntriesCount} contabilizados
             </span>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {state.journalEntries.slice(0, 4).map((entry) => (
-              <div key={entry.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-xl hover:bg-slate-100 transition-colors">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-slate-900">{entry.number || entry.id}</span>
-                    <span className="text-[10px] font-bold text-slate-400">{new Date(entry.date).toLocaleDateString('es-VE')}</span>
+              <div
+                key={entry.id}
+                className="flex items-center justify-between p-3 bg-[var(--erp-bg-surface-alt)] border border-[var(--erp-border)] rounded-xl"
+              >
+                <div className="min-w-0 pr-3">
+                  <div className="flex items-center gap-2 text-xs">
+                    <span className="font-mono font-bold text-[var(--erp-text-primary)]">
+                      {entry.number || entry.id}
+                    </span>
+                    <span aria-hidden="true" className="text-[var(--erp-text-muted)]">·</span>
+                    <span className="font-mono text-[11px] text-[var(--erp-text-muted)]">
+                      {new Date(entry.date).toLocaleDateString('es-VE')}
+                    </span>
                   </div>
-                  <p className="text-xs font-medium text-slate-600 truncate max-w-[200px] mt-0.5">{entry.concept}</p>
+                  <p className="text-xs font-medium text-[var(--erp-text-secondary)] truncate mt-0.5">
+                    {entry.concept}
+                  </p>
                 </div>
-                <div className="text-right">
-                  <span className="text-xs font-black text-slate-900 block">${formatMoney(entry.totalDebitUsd)}</span>
-                  <span className={`text-[10px] font-bold ${entry.isPosted ? 'text-green-600' : 'text-amber-600'}`}>
-                    {entry.isPosted ? '✓ Cuentas ok' : 'Borrador'}
+                <div className="text-right shrink-0">
+                  <span className="text-xs font-bold font-mono tabular-nums text-[var(--erp-text-primary)] block">
+                    ${formatMoney(entry.totalDebitUsd)}
+                  </span>
+                  <span
+                    className={`text-[11px] font-bold ${
+                      entry.isPosted ? 'text-[var(--erp-fir-text)]' : 'text-[var(--erp-tomato-600)]'
+                    }`}
+                  >
+                    {entry.isPosted ? 'Contabilizado' : 'Borrador'}
                   </span>
                 </div>
               </div>
             ))}
 
             {state.journalEntries.length === 0 && (
-              <p className="text-xs text-slate-400 text-center py-4">No hay asientos contables registrados</p>
+              <p className="text-xs text-[var(--erp-text-muted)] text-center py-6">
+                No hay asientos contables registrados
+              </p>
             )}
           </div>
         </div>
 
-        {/* Proveedores y Clientes */}
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div className="flex items-center gap-2 text-slate-900 font-bold text-sm">
-              <Users size={18} className="text-indigo-600" />
+        {/* Directorio Fiscal */}
+        <div className="erp-card p-6 space-y-4">
+          <div className="flex items-center justify-between border-b border-[var(--erp-border)] pb-3">
+            <div className="flex items-center gap-2 text-[var(--erp-text-primary)] font-bold text-sm">
+              <Users size={18} className="text-[var(--erp-fir-text)]" />
               <span>Directorio Fiscal</span>
             </div>
-            <span className="text-xs text-slate-400 font-medium">Activos</span>
+            <span className="text-xs text-[var(--erp-text-muted)] font-medium">Activos</span>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="bg-slate-50 p-4 rounded-xl text-center space-y-1">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Clientes</span>
-              <span className="text-2xl font-black text-slate-900">{state.clients.length}</span>
-              <span className="text-[10px] text-slate-400 block">Registrados con RIF</span>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="bg-[var(--erp-bg-surface-alt)] border border-[var(--erp-border)] p-4 rounded-xl text-center space-y-1">
+              <span className="text-xs font-bold text-[var(--erp-text-secondary)] block">Clientes</span>
+              <span className="text-2xl font-extrabold font-mono tabular-nums text-[var(--erp-fir-text)]">
+                {state.clients.length}
+              </span>
+              <span className="text-[11px] text-[var(--erp-text-muted)] block">Registrados con RIF</span>
             </div>
-            <div className="bg-slate-50 p-4 rounded-xl text-center space-y-1">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Proveedores</span>
-              <span className="text-2xl font-black text-slate-900">{state.suppliers.length}</span>
-              <span className="text-[10px] text-slate-400 block">Agentes Retención</span>
+            <div className="bg-[var(--erp-bg-surface-alt)] border border-[var(--erp-border)] p-4 rounded-xl text-center space-y-1">
+              <span className="text-xs font-bold text-[var(--erp-text-secondary)] block">Proveedores</span>
+              <span className="text-2xl font-extrabold font-mono tabular-nums text-[var(--erp-text-primary)]">
+                {state.suppliers.length}
+              </span>
+              <span className="text-[11px] text-[var(--erp-text-muted)] block">Agentes de retención</span>
             </div>
           </div>
 
-          <div className="border-t border-slate-100 pt-3">
-            <div className="flex items-center justify-between text-xs font-bold text-slate-700 mb-2">
-              <span>Retenciones Aplicadas:</span>
+          <div className="border-t border-[var(--erp-border)] pt-3 space-y-2 text-xs">
+            <div className="font-bold text-[var(--erp-text-primary)]">Retenciones aplicadas</div>
+            <div className="flex justify-between text-[var(--erp-text-secondary)]">
+              <span>Retención IVA 75% Compras</span>
+              <strong className="font-mono tabular-nums text-[var(--erp-tomato-600)]">
+                ${formatMoney(totalPurchasesRetIvaUsd)}
+              </strong>
             </div>
-            <div className="space-y-1.5 text-xs text-slate-600">
-              <div className="flex justify-between">
-                <span>Retención IVA 75% Compras:</span>
-                <strong className="text-purple-700">${formatMoney(totalPurchasesRetIvaUsd)}</strong>
-              </div>
-              <div className="flex justify-between">
-                <span>Retención IVA 75% Ventas:</span>
-                <strong className="text-blue-700">${formatMoney(totalSalesRetIvaUsd)}</strong>
-              </div>
+            <div className="flex justify-between text-[var(--erp-text-secondary)]">
+              <span>Retención IVA 75% Ventas</span>
+              <strong className="font-mono tabular-nums text-[var(--erp-fir-text)]">
+                ${formatMoney(totalSalesRetIvaUsd)}
+              </strong>
             </div>
           </div>
         </div>
 
-        {/* Tasa BCV e Información de Cumplimiento */}
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div className="flex items-center gap-2 text-slate-900 font-bold text-sm">
-              <ShieldCheck size={18} className="text-emerald-600" />
+        {/* Cumplimiento SENIAT */}
+        <div className="erp-card p-6 space-y-4">
+          <div className="flex items-center justify-between border-b border-[var(--erp-border)] pb-3">
+            <div className="flex items-center gap-2 text-[var(--erp-text-primary)] font-bold text-sm">
+              <ShieldCheck size={18} className="text-[var(--erp-fir-text)]" />
               <span>Cumplimiento SENIAT</span>
             </div>
-            <span className="px-2 py-0.5 text-[10px] font-bold bg-emerald-50 text-emerald-700 rounded-full">
+            <span className="text-xs font-bold font-mono text-[var(--erp-fir-text)]">
               VEN-NIF
             </span>
           </div>
 
           <div className="space-y-3">
-            <div className="p-3 bg-emerald-50/50 border border-emerald-100 rounded-xl space-y-1">
-              <span className="text-[11px] font-bold text-emerald-800 uppercase block">Alícuotas IVA Vigentes:</span>
-              <div className="flex items-center justify-between text-xs text-emerald-900 font-medium">
-                <span>General: <strong>16%</strong></span>
-                <span>Reducida: <strong>8%</strong></span>
+            <div className="p-3.5 bg-[var(--erp-fir-100)] border border-[var(--erp-fir-border)] rounded-xl space-y-1.5">
+              <span className="text-xs font-bold text-[var(--erp-fir-text)] block">
+                Alícuotas IVA vigentes
+              </span>
+              <div className="flex items-center justify-between text-xs text-[var(--erp-text-primary)] font-medium font-mono tabular-nums">
+                <span>General: <strong>{state.taxRates?.general ?? 16}%</strong></span>
+                <span>Reducida: <strong>{state.taxRates?.reduced ?? 8}%</strong></span>
                 <span>Exento: <strong>0%</strong></span>
               </div>
             </div>
 
-            <div className="p-3 bg-slate-50 border border-slate-100 rounded-xl space-y-1">
-              <span className="text-[11px] font-bold text-slate-700 uppercase block">Comprobantes Digitales:</span>
-              <p className="text-[11px] text-slate-500">
-                Generación automática de Comprobantes de Retención de IVA e ISLR al registrar compras y ventas.
+            <div className="p-3.5 bg-[var(--erp-bg-surface-alt)] border border-[var(--erp-border)] rounded-xl space-y-1">
+              <span className="text-xs font-bold text-[var(--erp-text-primary)] block">
+                Comprobantes digitales
+              </span>
+              <p className="text-xs text-[var(--erp-text-secondary)] leading-relaxed">
+                Generación automática de asientos contables y cálculo de retenciones de IVA e ISLR al registrar compras y ventas.
               </p>
             </div>
           </div>

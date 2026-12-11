@@ -7,18 +7,15 @@ import { formatMoney } from '../utils/formatters';
 
 export const Reports: React.FC = () => {
   const { state } = useApp();
-  const [activeReportTab, setActiveReportTab] = useState<'compras' | 'ventas' | 'retenciones' | 'iva'>('compras');
+  const [activeReportTab, setActiveReportTab] = useState<'compras' | 'ventas' | 'retenciones'>('compras');
   const [selectedPeriod, setSelectedPeriod] = useState<string>('2026-01');
 
   const rate = state.exchangeRate.rate;
 
-  // Filtrar compras y ventas por período
   const periodPurchases = state.purchases.filter(p => p.date.startsWith(selectedPeriod));
   const periodSales = state.sales.filter(s => s.date.startsWith(selectedPeriod));
 
-  // Generar contenido de archivo TXT / XML de Retenciones IVA SENIAT
   const generateRetentionTxt = () => {
-    // Formato estándar SENIAT: RIF Agente|Periodo|Fecha|Operación|Tipo Doc|RIF Sujeto|N° Factura|N° Control|Monto Base|Monto IVA|Monto Retenido|N° Comprobante
     let txtContent = '';
     const agentRif = state.company?.rif.replace(/-/g, '') || 'J000000000';
     const periodStr = selectedPeriod.replace('-', '');
@@ -50,119 +47,126 @@ export const Reports: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Encabezado */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--erp-border)] pb-5">
         <div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">Reportes y Libros Fiscales SENIAT</h1>
-          <p className="text-slate-500 text-sm mt-0.5">
-            Libros oficiales de Compras/Ventas, archivos TXT de retenciones y declaraciones periódicas
+          <h1 className="text-2xl font-extrabold text-[var(--erp-text-primary)] tracking-tight">
+            Reportes y Libros Fiscales SENIAT
+          </h1>
+          <p className="text-[var(--erp-text-secondary)] text-sm mt-1">
+            Libros oficiales de Compras y Ventas, archivos TXT de retenciones y declaraciones periódicas.
           </p>
         </div>
 
-        {/* Selector de Período y Descarga */}
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-slate-200">
-            <Calendar size={16} className="text-slate-500" />
-            <span className="text-xs font-bold text-slate-700">Período:</span>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2 bg-[var(--erp-bg-surface)] px-3.5 py-2 rounded-xl border border-[var(--erp-border-strong)]">
+            <Calendar size={15} className="text-[var(--erp-fir-text)]" />
+            <span className="text-xs font-bold text-[var(--erp-text-secondary)]">Período:</span>
             <select
               value={selectedPeriod}
               onChange={(e) => setSelectedPeriod(e.target.value)}
-              className="text-xs font-bold text-slate-900 outline-none bg-transparent"
+              className="text-xs font-bold text-[var(--erp-text-primary)] outline-none bg-transparent cursor-pointer"
             >
               {state.periods.map(p => (
-                <option key={p.id} value={p.period}>{p.name}</option>
+                <option key={p.id} value={p.period} className="bg-[var(--erp-bg-surface)] text-[var(--erp-text-primary)]">
+                  {p.name}
+                </option>
               ))}
             </select>
           </div>
 
           <button
+            type="button"
             onClick={() => window.print()}
-            className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-sm transition-all flex items-center gap-2"
+            className="erp-btn-primary"
           >
-            <Printer size={16} />
+            <Printer size={15} />
             Imprimir Reporte
           </button>
         </div>
       </div>
 
       {/* Tabs de Reportes */}
-      <div className="flex items-center gap-2 border-b border-slate-200 overflow-x-auto pb-px">
+      <div className="flex items-center gap-2 border-b border-[var(--erp-border)] overflow-x-auto pb-px">
         <button
+          type="button"
           onClick={() => setActiveReportTab('compras')}
-          className={`px-4 py-3 text-xs font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
+          className={`px-4 py-3 text-xs font-bold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
             activeReportTab === 'compras'
-              ? 'border-blue-600 text-blue-600 bg-blue-50/50 rounded-t-xl'
-              : 'border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-t-xl'
+              ? 'border-[var(--erp-tomato-600)] text-[var(--erp-fir-text)] bg-[var(--erp-bg-surface)] rounded-t-xl'
+              : 'border-transparent text-[var(--erp-text-secondary)] hover:text-[var(--erp-text-primary)]'
           }`}
         >
-          <Table size={16} />
+          <Table size={15} />
           Libro de Compras SENIAT ({periodPurchases.length})
         </button>
         <button
+          type="button"
           onClick={() => setActiveReportTab('ventas')}
-          className={`px-4 py-3 text-xs font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
+          className={`px-4 py-3 text-xs font-bold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
             activeReportTab === 'ventas'
-              ? 'border-blue-600 text-blue-600 bg-blue-50/50 rounded-t-xl'
-              : 'border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-t-xl'
+              ? 'border-[var(--erp-tomato-600)] text-[var(--erp-fir-text)] bg-[var(--erp-bg-surface)] rounded-t-xl'
+              : 'border-transparent text-[var(--erp-text-secondary)] hover:text-[var(--erp-text-primary)]'
           }`}
         >
-          <Table size={16} />
+          <Table size={15} />
           Libro de Ventas SENIAT ({periodSales.length})
         </button>
         <button
+          type="button"
           onClick={() => setActiveReportTab('retenciones')}
-          className={`px-4 py-3 text-xs font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
+          className={`px-4 py-3 text-xs font-bold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap cursor-pointer ${
             activeReportTab === 'retenciones'
-              ? 'border-blue-600 text-blue-600 bg-blue-50/50 rounded-t-xl'
-              : 'border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-t-xl'
+              ? 'border-[var(--erp-tomato-600)] text-[var(--erp-fir-text)] bg-[var(--erp-bg-surface)] rounded-t-xl'
+              : 'border-transparent text-[var(--erp-text-secondary)] hover:text-[var(--erp-text-primary)]'
           }`}
         >
-          <Code size={16} />
+          <Code size={15} />
           Archivo TXT Retenciones IVA
         </button>
       </div>
 
       {/* 1. LIBRO DE COMPRAS SENIAT */}
       {activeReportTab === 'compras' && (
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 space-y-4">
-          <div className="text-center border-b border-slate-100 pb-4">
-            <h2 className="text-lg font-black text-slate-900 uppercase">
-              {state.company?.name || 'EMPRESA'} • RIF: {state.company?.rif}
+        <div className="erp-card p-6 space-y-4">
+          <div className="text-center border-b border-[var(--erp-border)] pb-4">
+            <h2 className="text-base font-extrabold text-[var(--erp-text-primary)]">
+              {state.company?.name || 'EMPRESA'} · RIF: <span className="font-mono">{state.company?.rif}</span>
             </h2>
-            <h3 className="text-base font-bold text-slate-700">LIBRO DE COMPRAS FISCAL</h3>
-            <p className="text-xs text-slate-500">Correspondiente al período fiscal: {selectedPeriod}</p>
+            <h3 className="text-sm font-bold text-[var(--erp-fir-text)] mt-1">Libro de Compras Fiscal</h3>
+            <p className="text-xs text-[var(--erp-text-secondary)] mt-0.5">Período fiscal: {selectedPeriod}</p>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-[11px]">
+            <table className="w-full text-left text-xs">
               <thead>
-                <tr className="bg-slate-50 text-slate-600 font-bold uppercase tracking-wider border-y border-slate-200">
-                  <th className="py-2.5 px-2">Oper.</th>
-                  <th className="py-2.5 px-2">Fecha</th>
-                  <th className="py-2.5 px-2">RIF Proveedor</th>
-                  <th className="py-2.5 px-2">Nombre / Razón Social</th>
-                  <th className="py-2.5 px-2">N° Factura</th>
-                  <th className="py-2.5 px-2">N° Control</th>
-                  <th className="py-2.5 px-2 text-right">Total Bs.</th>
-                  <th className="py-2.5 px-2 text-right">Base Imponible</th>
-                  <th className="py-2.5 px-2 text-right">IVA (16%)</th>
-                  <th className="py-2.5 px-2 text-right">IVA Retenido</th>
+                <tr className="bg-[var(--erp-bg-surface-alt)] text-[var(--erp-text-secondary)] font-bold border-y border-[var(--erp-border)]">
+                  <th className="py-2.5 px-2.5">Oper.</th>
+                  <th className="py-2.5 px-2.5">Fecha</th>
+                  <th className="py-2.5 px-2.5">RIF Proveedor</th>
+                  <th className="py-2.5 px-2.5">Nombre / Razón Social</th>
+                  <th className="py-2.5 px-2.5">N° Factura</th>
+                  <th className="py-2.5 px-2.5">N° Control</th>
+                  <th className="py-2.5 px-2.5 text-right">Total Bs.</th>
+                  <th className="py-2.5 px-2.5 text-right">Base Imponible</th>
+                  <th className="py-2.5 px-2.5 text-right">IVA (16%)</th>
+                  <th className="py-2.5 px-2.5 text-right">IVA Retenido</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[var(--erp-border)]">
                 {periodPurchases.map((p, index) => {
                   const supplier = state.suppliers.find(s => s.id === p.supplierId);
                   return (
-                    <tr key={p.id} className="hover:bg-slate-50">
-                      <td className="py-2 px-2 font-mono font-bold text-slate-500">{index + 1}</td>
-                      <td className="py-2 px-2">{new Date(p.date).toLocaleDateString('es-VE')}</td>
-                      <td className="py-2 px-2 font-mono font-bold">{supplier?.rif || '—'}</td>
-                      <td className="py-2 px-2 truncate max-w-[180px]">{supplier?.name || '—'}</td>
-                      <td className="py-2 px-2 font-mono">{p.invoiceNumber}</td>
-                      <td className="py-2 px-2 font-mono">{p.controlNumber}</td>
-                      <td className="py-2 px-2 text-right font-bold">Bs. {formatMoney(p.totalAmountBs)}</td>
-                      <td className="py-2 px-2 text-right">Bs. {formatMoney(p.baseGeneral * rate)}</td>
-                      <td className="py-2 px-2 text-right font-bold text-blue-700">Bs. {formatMoney(p.ivaGeneral * rate)}</td>
-                      <td className="py-2 px-2 text-right font-bold text-purple-700">Bs. {formatMoney(p.withholdingIva * rate)}</td>
+                    <tr key={p.id} className="hover:bg-[var(--erp-bg-hover)]/45">
+                      <td className="py-2.5 px-2.5 font-mono font-bold text-[var(--erp-text-muted)]">{index + 1}</td>
+                      <td className="py-2.5 px-2.5 font-mono">{new Date(p.date).toLocaleDateString('es-VE')}</td>
+                      <td className="py-2.5 px-2.5 font-mono font-bold">{supplier?.rif || '—'}</td>
+                      <td className="py-2.5 px-2.5 truncate max-w-[180px]">{supplier?.name || '—'}</td>
+                      <td className="py-2.5 px-2.5 font-mono">{p.invoiceNumber}</td>
+                      <td className="py-2.5 px-2.5 font-mono">{p.controlNumber}</td>
+                      <td className="py-2.5 px-2.5 text-right font-mono tabular-nums font-bold">Bs. {formatMoney(p.totalAmountBs)}</td>
+                      <td className="py-2.5 px-2.5 text-right font-mono tabular-nums">Bs. {formatMoney(p.baseGeneral * rate)}</td>
+                      <td className="py-2.5 px-2.5 text-right font-mono tabular-nums font-bold text-[var(--erp-fir-text)]">Bs. {formatMoney(p.ivaGeneral * rate)}</td>
+                      <td className="py-2.5 px-2.5 text-right font-mono tabular-nums font-bold text-[var(--erp-tomato-600)]">Bs. {formatMoney(p.withholdingIva * rate)}</td>
                     </tr>
                   );
                 })}
@@ -171,8 +175,8 @@ export const Reports: React.FC = () => {
           </div>
 
           {periodPurchases.length === 0 && (
-            <div className="text-center py-8 text-slate-400">
-              <Table size={32} className="mx-auto mb-2 opacity-50" />
+            <div className="text-center py-8 text-[var(--erp-text-muted)]">
+              <Table size={30} className="mx-auto mb-2 opacity-60" />
               <p className="text-xs">No hay compras registradas en este período</p>
             </div>
           )}
@@ -181,46 +185,46 @@ export const Reports: React.FC = () => {
 
       {/* 2. LIBRO DE VENTAS SENIAT */}
       {activeReportTab === 'ventas' && (
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 space-y-4">
-          <div className="text-center border-b border-slate-100 pb-4">
-            <h2 className="text-lg font-black text-slate-900 uppercase">
-              {state.company?.name || 'EMPRESA'} • RIF: {state.company?.rif}
+        <div className="erp-card p-6 space-y-4">
+          <div className="text-center border-b border-[var(--erp-border)] pb-4">
+            <h2 className="text-base font-extrabold text-[var(--erp-text-primary)]">
+              {state.company?.name || 'EMPRESA'} · RIF: <span className="font-mono">{state.company?.rif}</span>
             </h2>
-            <h3 className="text-base font-bold text-slate-700">LIBRO DE VENTAS FISCAL</h3>
-            <p className="text-xs text-slate-500">Correspondiente al período fiscal: {selectedPeriod}</p>
+            <h3 className="text-sm font-bold text-[var(--erp-fir-text)] mt-1">Libro de Ventas Fiscal</h3>
+            <p className="text-xs text-[var(--erp-text-secondary)] mt-0.5">Período fiscal: {selectedPeriod}</p>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-[11px]">
+            <table className="w-full text-left text-xs">
               <thead>
-                <tr className="bg-slate-50 text-slate-600 font-bold uppercase tracking-wider border-y border-slate-200">
-                  <th className="py-2.5 px-2">Oper.</th>
-                  <th className="py-2.5 px-2">Fecha</th>
-                  <th className="py-2.5 px-2">RIF Cliente</th>
-                  <th className="py-2.5 px-2">Nombre / Razón Social</th>
-                  <th className="py-2.5 px-2">N° Factura</th>
-                  <th className="py-2.5 px-2">N° Control</th>
-                  <th className="py-2.5 px-2 text-right">Total Bs.</th>
-                  <th className="py-2.5 px-2 text-right">Base Imponible</th>
-                  <th className="py-2.5 px-2 text-right">IVA Débito (16%)</th>
-                  <th className="py-2.5 px-2 text-right">IVA Retenido</th>
+                <tr className="bg-[var(--erp-bg-surface-alt)] text-[var(--erp-text-secondary)] font-bold border-y border-[var(--erp-border)]">
+                  <th className="py-2.5 px-2.5">Oper.</th>
+                  <th className="py-2.5 px-2.5">Fecha</th>
+                  <th className="py-2.5 px-2.5">RIF Cliente</th>
+                  <th className="py-2.5 px-2.5">Nombre / Razón Social</th>
+                  <th className="py-2.5 px-2.5">N° Factura</th>
+                  <th className="py-2.5 px-2.5">N° Control</th>
+                  <th className="py-2.5 px-2.5 text-right">Total Bs.</th>
+                  <th className="py-2.5 px-2.5 text-right">Base Imponible</th>
+                  <th className="py-2.5 px-2.5 text-right">IVA Débito (16%)</th>
+                  <th className="py-2.5 px-2.5 text-right">IVA Retenido</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[var(--erp-border)]">
                 {periodSales.map((s, index) => {
                   const client = state.clients.find(c => c.id === s.clientId);
                   return (
-                    <tr key={s.id} className="hover:bg-slate-50">
-                      <td className="py-2 px-2 font-mono font-bold text-slate-500">{index + 1}</td>
-                      <td className="py-2 px-2">{new Date(s.date).toLocaleDateString('es-VE')}</td>
-                      <td className="py-2 px-2 font-mono font-bold">{client?.rif || '—'}</td>
-                      <td className="py-2 px-2 truncate max-w-[180px]">{client?.name || '—'}</td>
-                      <td className="py-2 px-2 font-mono">{s.invoiceNumber}</td>
-                      <td className="py-2 px-2 font-mono">{s.controlNumber}</td>
-                      <td className="py-2 px-2 text-right font-bold">Bs. {formatMoney(s.totalAmountBs)}</td>
-                      <td className="py-2 px-2 text-right">Bs. {formatMoney(s.baseGeneral * rate)}</td>
-                      <td className="py-2 px-2 text-right font-bold text-blue-700">Bs. {formatMoney(s.ivaGeneral * rate)}</td>
-                      <td className="py-2 px-2 text-right font-bold text-purple-700">Bs. {formatMoney(s.withholdingIva * rate)}</td>
+                    <tr key={s.id} className="hover:bg-[var(--erp-bg-hover)]/45">
+                      <td className="py-2.5 px-2.5 font-mono font-bold text-[var(--erp-text-muted)]">{index + 1}</td>
+                      <td className="py-2.5 px-2.5 font-mono">{new Date(s.date).toLocaleDateString('es-VE')}</td>
+                      <td className="py-2.5 px-2.5 font-mono font-bold">{client?.rif || '—'}</td>
+                      <td className="py-2.5 px-2.5 truncate max-w-[180px]">{client?.name || '—'}</td>
+                      <td className="py-2.5 px-2.5 font-mono">{s.invoiceNumber}</td>
+                      <td className="py-2.5 px-2.5 font-mono">{s.controlNumber}</td>
+                      <td className="py-2.5 px-2.5 text-right font-mono tabular-nums font-bold">Bs. {formatMoney(s.totalAmountBs)}</td>
+                      <td className="py-2.5 px-2.5 text-right font-mono tabular-nums">Bs. {formatMoney(s.baseGeneral * rate)}</td>
+                      <td className="py-2.5 px-2.5 text-right font-mono tabular-nums font-bold text-[var(--erp-fir-text)]">Bs. {formatMoney(s.ivaGeneral * rate)}</td>
+                      <td className="py-2.5 px-2.5 text-right font-mono tabular-nums font-bold text-[var(--erp-tomato-600)]">Bs. {formatMoney(s.withholdingIva * rate)}</td>
                     </tr>
                   );
                 })}
@@ -229,8 +233,8 @@ export const Reports: React.FC = () => {
           </div>
 
           {periodSales.length === 0 && (
-            <div className="text-center py-8 text-slate-400">
-              <Table size={32} className="mx-auto mb-2 opacity-50" />
+            <div className="text-center py-8 text-[var(--erp-text-muted)]">
+              <Table size={30} className="mx-auto mb-2 opacity-60" />
               <p className="text-xs">No hay ventas registradas en este período</p>
             </div>
           )}
@@ -239,39 +243,44 @@ export const Reports: React.FC = () => {
 
       {/* 3. TXT RETENCIONES SENIAT */}
       {activeReportTab === 'retenciones' && (
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 space-y-6 max-w-2xl mx-auto">
+        <div className="erp-card p-6 space-y-6 max-w-2xl mx-auto">
           <div className="text-center space-y-2">
-            <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mx-auto">
-              <Code size={24} />
+            <div className="w-12 h-12 bg-[var(--erp-fir-100)] text-[var(--erp-fir-text)] rounded-xl flex items-center justify-center mx-auto">
+              <Code size={22} />
             </div>
-            <h2 className="text-lg font-black text-slate-900">Generador de TXT de Retenciones de IVA</h2>
-            <p className="text-xs text-slate-500">
-              Archivo con el formato tabular requerido por el Portal Fiscal del SENIAT para la declaración de retenciones de IVA del período {selectedPeriod}.
+            <h2 className="text-lg font-extrabold text-[var(--erp-text-primary)]">
+              Generador de TXT de Retenciones de IVA
+            </h2>
+            <p className="text-xs text-[var(--erp-text-secondary)]">
+              Archivo con el formato tabular requerido por el Portal Fiscal del SENIAT para el período {selectedPeriod}.
             </p>
           </div>
 
-          <div className="p-4 bg-slate-50 border border-slate-100 rounded-xl space-y-2 text-xs">
-            <div className="flex justify-between text-slate-600">
-              <span>Agente de Retención (Mi Empresa):</span>
-              <strong className="text-slate-900">{state.company?.rif}</strong>
+          <div className="erp-surface-alt p-4 space-y-2.5 text-xs">
+            <div className="flex justify-between text-[var(--erp-text-secondary)]">
+              <span>Agente de Retención (Mi Empresa)</span>
+              <strong className="font-mono text-[var(--erp-text-primary)]">{state.company?.rif}</strong>
             </div>
-            <div className="flex justify-between text-slate-600">
-              <span>Facturas con Retención de IVA en el período:</span>
-              <strong className="text-slate-900">{periodPurchases.filter(p => p.withholdingIva > 0).length}</strong>
+            <div className="flex justify-between text-[var(--erp-text-secondary)]">
+              <span>Facturas con Retención de IVA</span>
+              <strong className="font-mono tabular-nums text-[var(--erp-text-primary)]">
+                {periodPurchases.filter(p => p.withholdingIva > 0).length}
+              </strong>
             </div>
-            <div className="flex justify-between text-slate-600">
-              <span>Monto Total Retenido:</span>
-              <strong className="text-purple-700 font-bold">
+            <div className="flex justify-between text-[var(--erp-text-secondary)]">
+              <span>Monto Total Retenido</span>
+              <strong className="font-mono tabular-nums text-[var(--erp-tomato-600)] font-bold">
                 ${formatMoney(periodPurchases.reduce((sum, p) => sum + p.withholdingIva, 0))} (Bs. {formatMoney(periodPurchases.reduce((sum, p) => sum + p.withholdingIva * rate, 0))})
               </strong>
             </div>
           </div>
 
           <button
+            type="button"
             onClick={generateRetentionTxt}
-            className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-xl shadow-sm transition-all flex items-center justify-center gap-2"
+            className="erp-btn-primary w-full py-3 text-sm"
           >
-            <Download size={18} />
+            <Download size={17} />
             Descargar Archivo TXT SENIAT
           </button>
         </div>

@@ -1,51 +1,28 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Sun, Moon } from 'lucide-react';
+import { applyTheme, getActiveTheme } from '../utils/theme';
 
 export const ThemeToggle: React.FC = () => {
-  const [darkMode, setDarkMode] = useState(false);
-
-  useEffect(() => {
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'dark') {
-      setDarkMode(true);
-      document.documentElement.setAttribute('data-theme', 'dark');
-    } else if (savedTheme === 'light') {
-      setDarkMode(false);
-      document.documentElement.setAttribute('data-theme', 'light');
-    } else {
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      setDarkMode(prefersDark);
-      if (prefersDark) {
-        document.documentElement.setAttribute('data-theme', 'dark');
-      } else {
-        document.documentElement.setAttribute('data-theme', 'light');
-      }
-    }
-  }, []);
+  const [darkMode, setDarkMode] = useState<boolean>(() => getActiveTheme() === 'dark');
 
   const toggleTheme = () => {
-    if (darkMode) {
-      setDarkMode(false);
-      document.documentElement.setAttribute('data-theme', 'light');
-      localStorage.setItem('theme', 'light');
-    } else {
-      setDarkMode(true);
-      document.documentElement.setAttribute('data-theme', 'dark');
-      localStorage.setItem('theme', 'dark');
-    }
+    const nextDark = !darkMode;
+    setDarkMode(nextDark);
+    applyTheme(nextDark ? 'dark' : 'light', true);
   };
 
   return (
     <button
+      type="button"
       onClick={toggleTheme}
-      className="clay-button clay-rounded-full w-12 h-12 flex items-center justify-center transition-all duration-300"
+      className="w-10 h-10 rounded-xl border border-[var(--erp-border-strong)] bg-[var(--erp-bg-surface-alt)] hover:bg-[var(--erp-bg-hover)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
       aria-label="Cambiar tema"
-      title={darkMode ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+      title={darkMode ? 'Cambiar a modo claro (Crema y Verde Abeto)' : 'Cambiar a modo oscuro'}
     >
       {darkMode ? (
-        <Sun size={18} className="text-clay-amber" />
+        <Sun size={18} className="text-[var(--erp-tomato-500)]" />
       ) : (
-        <Moon size={18} className="text-clay-brown" />
+        <Moon size={18} className="text-[var(--erp-fir-800)]" />
       )}
     </button>
   );

@@ -1,5 +1,5 @@
 import React from 'react';
-import { HardHat, Sparkles } from 'lucide-react';
+import { HardHat } from 'lucide-react';
 
 interface EmptyModuleProps {
   title: string;
@@ -8,24 +8,23 @@ interface EmptyModuleProps {
 
 export const EmptyModule: React.FC<EmptyModuleProps> = ({
   title,
-  description = "Este módulo está planificado para las siguientes fases del desarrollo según el roadmap fiscal y contable."
+  description = 'Este módulo está planificado para las siguientes fases del desarrollo según la hoja de ruta fiscal y contable.'
 }) => {
   return (
     <div className="h-full flex items-center justify-center p-8">
-      <div className="clay-card clay-rounded clay-hover:hover:shadow-lift transition-all duration-300 max-w-md w-full text-center flex flex-col items-center">
-        <div className="w-16 h-16 bg-clay-bg-accent border border-clay-border-accent text-clay-text-accent clay-rounded-xl flex items-center justify-center mb-5 shadow-inner">
-          <HardHat size={32} />
+      <div className="erp-card p-8 max-w-md w-full text-center flex flex-col items-center">
+        <div className="w-16 h-16 bg-[var(--erp-fir-100)] border border-[var(--erp-fir-border)] text-[var(--erp-fir-text)] rounded-2xl flex items-center justify-center mb-5">
+          <HardHat size={30} />
         </div>
-        <h2 className="text-xl font-bold text-clay-text-primary tracking-tight mb-2">
+        <h2 className="text-xl font-bold text-[var(--erp-text-primary)] tracking-tight mb-2">
           {title}
         </h2>
-        <p className="text-sm text-clay-text-secondary leading-relaxed mb-6">
+        <p className="text-sm text-[var(--erp-text-secondary)] leading-relaxed mb-5">
           {description}
         </p>
-        <div className="clay-badge clay-rounded-full flex items-center gap-2 px-3 py-1.5 clay-hover:hover:shadow-lift transition-all duration-300">
-          <Sparkles size={14} className="text-clay-text-accent" />
-          <span className="text-xs font-semibold">Fase 2 / 3 en preparación</span>
-        </div>
+        <span className="text-xs font-semibold text-[var(--erp-tomato-600)]">
+          Próximamente en NexaCore-ERP
+        </span>
       </div>
     </div>
   );
